@@ -3,8 +3,9 @@ import confetti from "canvas-confetti";
 // Celebratory burst for successful payments.
 export const celebrate = () => {
   const colors = ["#FBC500", "#FDE48A", "#FFFFFF", "#1ABD8C"];
-  // Above dialogs, overlays and the payment popup's fade-out.
-  const base = { zIndex: 10000, disableForReducedMotion: false };
+  // Above everything, including Paystack's popup iframe (z-index 2147483647),
+  // which can still be on screen when the payment succeeds.
+  const base = { zIndex: 2147483647, disableForReducedMotion: false };
   confetti({ ...base, particleCount: 120, spread: 90, origin: { y: 0.6 }, colors });
 
   const end = Date.now() + 700;

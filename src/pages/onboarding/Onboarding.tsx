@@ -4,7 +4,6 @@ import type { StudioType } from "@/lib/studioTemplates";
 import { passwordChecks } from "@/lib/passwordPolicy";
 import { type ShopCategoryId } from "@/lib/shopCategories";
 import { SignupSuccess } from "@/components/onboarding/SignupSuccess";
-import { celebrate } from "@/lib/confetti";
 import { PROCESSING, useProcessing } from "@/components/ProcessingOverlay";
 import { Link, useSearchParams } from "react-router-dom";
 import { openPaystackCheckout } from "@/lib/paystackCheckout";
@@ -100,10 +99,6 @@ const Onboarding = () => {
   const [reference, setReference] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [summary, setSummary] = useState<SignupSummary | null>(null);
-  // The studio is live: celebrate once.
-  useEffect(() => {
-    if (done) celebrate();
-  }, [done]);
   const [studioSlug, setStudioSlug] = useState("");
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 

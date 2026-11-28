@@ -341,3 +341,59 @@ All colors MUST be HSL.
     color: hsl(var(--primary-ink) / 0.9);
   }
 }
+
+/* Tables shown as cards (the Rows / Cards switch on every table). */
+@layer components {
+  table[data-view="cards"] { display: block; }
+  table[data-view="cards"] > thead { display: none; }
+  table[data-view="cards"] > tbody,
+  table[data-view="cards"] > tfoot {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
+  table[data-view="cards"] > tbody > tr,
+  table[data-view="cards"] > tfoot > tr {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.875rem;
+    background: hsl(var(--card)) !important;
+    padding: 0.5rem 0;
+  }
+  table[data-view="cards"] > tbody > tr > td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+    max-width: none;
+    padding: 0.375rem 1rem;
+    text-align: right;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  table[data-view="cards"] > tbody > tr > td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    max-width: 45%;
+    text-align: left;
+    font-size: 0.75rem;
+    color: hsl(var(--muted-foreground));
+  }
+  /* The first value is the card's title; cells with no column name (actions,
+     an empty-list message) sit on their own. */
+  table[data-view="cards"] > tbody > tr > td:first-child {
+    display: block;
+    text-align: left;
+    font-weight: 600;
+    padding-bottom: 0.5rem;
+  }
+  table[data-view="cards"] > tbody > tr > td:first-child::before,
+  table[data-view="cards"] > tbody > tr > td[data-label=""]::before { display: none; }
+  table[data-view="cards"] > tbody > tr > td[data-label=""]:not(:first-child) { justify-content: flex-end; }
+  table[data-view="cards"] > tbody > tr > td[colspan] { justify-content: center; text-align: center; font-weight: 400; }
+  table[data-view="cards"] > tbody > tr:has(> td[colspan]) { grid-column: 1 / -1; border-style: dashed; }
+}

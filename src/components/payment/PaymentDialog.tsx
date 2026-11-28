@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import PaystackPop from "@paystack/inline-js";
+import { celebrate } from "@/lib/confetti";
 import { Loader2, Smartphone, CreditCard, CheckCircle2 } from "lucide-react";
 import {
   Dialog,
@@ -88,6 +89,7 @@ export const PaymentDialog = ({
   const succeed = (reference: string) => {
     stopPolling();
     setStep("success");
+    celebrate();
     // Brief success state, then hand back to the caller.
     setTimeout(() => {
       onOpenChange(false);

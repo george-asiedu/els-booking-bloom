@@ -270,42 +270,7 @@ const AdminServices = () => {
           </Card>
         ) : (
           <>
-          {/* Phones: one card per service. */}
-          <ul className="space-y-3 md:hidden">
-            {services?.map((service) => (
-              <li key={service.id} className="rounded-xl border bg-card p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <button type="button" className="min-w-0 text-left" onClick={() => setDetails(service)}>
-                    <p className="font-medium">{service.name}</p>
-                    <p className="mt-0.5 text-sm text-muted-foreground">
-                      {[service.duration, service.category].filter(Boolean).join(" · ")}
-                    </p>
-                  </button>
-                  <Switch
-                    aria-label={`${service.name} bookable`}
-                    checked={service.active ?? true}
-                    onCheckedChange={(checked) => toggleActiveMutation.mutate({ id: service.id, active: checked })}
-                  />
-                </div>
-                <div className="mt-3 flex items-center justify-between gap-3">
-                  <p className="font-semibold tabular-nums">
-                    {service.on_promo && <span className="mr-2 text-sm font-normal text-muted-foreground line-through">{formatGHS(service.price)}</span>}
-                    {formatGHS(service.on_promo ? service.promo_price : service.price)}
-                    {service.popular && <Badge className="ml-2" variant="default">Popular</Badge>}
-                  </p>
-                  <div className="flex items-center">
-                    <Button variant="ghost" size="icon" aria-label={`Edit ${service.name}`} onClick={() => openEditDialog(service)}>
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" aria-label={`Delete ${service.name}`} onClick={() => setDeleteId(service.id)}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <Card className="hidden md:block">
+          <Card>
             <Table>
               <TableHeader>
                 <TableRow>
