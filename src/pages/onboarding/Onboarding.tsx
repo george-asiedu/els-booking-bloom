@@ -4,6 +4,7 @@ import type { StudioType } from "@/lib/studioTemplates";
 import { passwordChecks } from "@/lib/passwordPolicy";
 import { type ShopCategoryId } from "@/lib/shopCategories";
 import { SignupSuccess } from "@/components/onboarding/SignupSuccess";
+import { celebrate } from "@/lib/confetti";
 import { PROCESSING, useProcessing } from "@/components/ProcessingOverlay";
 import { Link, useSearchParams } from "react-router-dom";
 import { openPaystackCheckout } from "@/lib/paystackCheckout";
@@ -99,6 +100,10 @@ const Onboarding = () => {
   const [reference, setReference] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [summary, setSummary] = useState<SignupSummary | null>(null);
+  // The studio is live: celebrate once.
+  useEffect(() => {
+    if (done) celebrate();
+  }, [done]);
   const [studioSlug, setStudioSlug] = useState("");
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -751,11 +756,11 @@ const Onboarding = () => {
                 <a href="/refunds" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Refund Policy</a>.
               </span>
             </label>
-            <div className="mt-8 flex gap-3">
+            <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
               <Button variant="outline" onClick={() => setStep(2)} disabled={submitting}>
                 <ArrowLeft className="mr-2 h-4 w-4" /> Back
               </Button>
-              <Button className="flex-1" onClick={pay} disabled={submitting || !agreed}>
+              <Button className="h-auto min-h-10 flex-1 whitespace-normal py-2.5" onClick={pay} disabled={submitting || !agreed}>
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {dueTodayAfter > 0
                   ? `Pay ${GHS(dueTodayAfter)} & create my studio`

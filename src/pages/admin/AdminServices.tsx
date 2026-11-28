@@ -238,12 +238,12 @@ const AdminServices = () => {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-foreground">Services</h1>
-            <p className="text-muted-foreground">Manage your service offerings</p>
+            <p className="text-muted-foreground">What customers can book, with the price and how long it takes.</p>
           </div>
-          <Button onClick={openCreateDialog}>
+          <Button onClick={openCreateDialog} className="w-full sm:w-auto">
             <Plus className="h-4 w-4 mr-2" />
             Add service
           </Button>
@@ -254,17 +254,58 @@ const AdminServices = () => {
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : services?.length === 0 ? (
-          <Card>
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Scissors className="h-12 w-12 text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">No services yet</p>
-              <Button className="mt-4" onClick={openCreateDialog}>
-                Add your first service
+          <Card className="border-dashed">
+            <CardContent className="flex flex-col items-center justify-center px-6 py-14 text-center">
+              <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-primary/10">
+                <Scissors className="h-7 w-7 text-primary" />
+              </span>
+              <p className="font-semibold">No services yet</p>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                Add what you offer, with a price and how long it takes. Customers can book it as soon as it's saved.
+              </p>
+              <Button className="mt-5" onClick={openCreateDialog}>
+                <Plus className="mr-2 h-4 w-4" /> Add your first service
               </Button>
             </CardContent>
           </Card>
         ) : (
-          <Card>
+          <>
+          {/* Phones: one card per service. */}
+          <ul className="space-y-3 md:hidden">
+            {services?.map((service) => (
+              <li key={service.id} className="rounded-xl border bg-card p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <button type="button" className="min-w-0 text-left" onClick={() => setDetails(service)}>
+                    <p className="font-medium">{service.name}</p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      {[service.duration, service.category].filter(Boolean).join(" · ")}
+                    </p>
+                  </button>
+                  <Switch
+                    aria-label={`${service.name} bookable`}
+                    checked={service.active ?? true}
+                    onCheckedChange={(checked) => toggleActiveMutation.mutate({ id: service.id, active: checked })}
+                  />
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <p className="font-semibold tabular-nums">
+                    {service.on_promo && <span className="mr-2 text-sm font-normal text-muted-foreground line-through">{formatGHS(service.price)}</span>}
+                    {formatGHS(service.on_promo ? service.promo_price : service.price)}
+                    {service.popular && <Badge className="ml-2" variant="default">Popular</Badge>}
+                  </p>
+                  <div className="flex items-center">
+                    <Button variant="ghost" size="icon" aria-label={`Edit ${service.name}`} onClick={() => openEditDialog(service)}>
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" aria-label={`Delete ${service.name}`} onClick={() => setDeleteId(service.id)}>
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Card className="hidden md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -341,6 +382,7 @@ const AdminServices = () => {
               </TableBody>
             </Table>
           </Card>
+          </>
         )}
         <LoadMore query={servicesQuery} />
       </div>

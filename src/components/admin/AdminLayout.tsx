@@ -73,7 +73,7 @@ const studioNav = (f: Features): NavGroup[] => [
       { name: "Staff", path: "/admin/staff", icon: UserRound },
       { name: "Categories", path: "/admin/categories", icon: Tag },
       { name: "Hours", path: "/admin/hours", icon: Clock },
-      { name: "Customers", path: "/admin/users", icon: Users },
+      { name: "Users", path: "/admin/users", icon: Users },
     ],
   },
   ...(f.commerce
@@ -123,7 +123,7 @@ const storeNav: NavGroup[] = [
       { name: "Categories", path: "/admin/product-categories", icon: Tag },
       { name: "Coupons", path: "/admin/coupons", icon: TicketPercent },
       { name: "Sales", path: "/admin/sales", icon: Flame },
-      { name: "Customers", path: "/admin/users", icon: Users },
+      { name: "Users", path: "/admin/users", icon: Users },
       { name: "Reviews", path: "/admin/reviews", icon: Star },
       { name: "Store settings", path: "/admin/commerce", icon: Store },
     ],

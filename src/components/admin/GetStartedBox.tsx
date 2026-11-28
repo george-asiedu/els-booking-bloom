@@ -10,7 +10,10 @@ const KEY = "zuri-get-started";
 type Saved = { hidden?: boolean; collapsed?: boolean };
 const read = (): Saved => {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    const stored = localStorage.getItem(KEY);
+    // On phones and tablets it starts folded into a bar at the bottom, so it never covers the page.
+    if (!stored) return { collapsed: window.innerWidth < 1024 };
+    return JSON.parse(stored);
   } catch {
     return {};
   }
@@ -53,7 +56,7 @@ export const GetStartedBox = () => {
   return (
     <aside
       aria-label="Get started with Zuri"
-      className="fixed bottom-20 right-3 z-40 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-border bg-card shadow-xl lg:bottom-4 lg:right-4"
+      className="fixed inset-x-0 bottom-0 z-40 overflow-hidden rounded-t-2xl border border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-xl lg:inset-x-auto lg:bottom-4 lg:right-4 lg:w-[22rem] lg:rounded-2xl lg:pb-0"
     >
       <div className="flex items-center gap-2 border-b border-border bg-primary/10 px-4 py-3">
         <Rocket className="h-4 w-4 text-primary" aria-hidden />
@@ -84,7 +87,7 @@ export const GetStartedBox = () => {
       </div>
       {!saved.collapsed && (
         <>
-          <ul className="max-h-[50vh] divide-y divide-border overflow-y-auto">
+          <ul className="max-h-[40vh] divide-y divide-border overflow-y-auto">
             {next.map((s) => (
               <li key={s.id}>
                 <Link to={s.to ?? "/admin/learn"} className="flex items-start gap-3 px-4 py-3 text-sm hover:bg-accent/50">

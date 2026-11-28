@@ -129,9 +129,9 @@ const AdminLogin = () => {
               </>
             )}
           </div>
-          <CardTitle>{firstVisit ? "Set your password" : "Team login"}</CardTitle>
+          {firstVisit && <CardTitle>Set your password</CardTitle>}
           <CardDescription>
-            {firstVisit ? `Welcome to ${studioName}` : `Owners and team members of ${studioName} sign in here`}
+            {firstVisit ? `Welcome to ${studioName}` : "Sign in to your dashboard"}
           </CardDescription>
         </CardHeader>
         <CardContent>
