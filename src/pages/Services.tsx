@@ -115,7 +115,7 @@ const Services = () => {
               </Button>
             </div>
           ) : (
-            <div className="grid gap-10 lg:grid-cols-[220px_1fr]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-10 [&>*]:min-w-0 lg:grid-cols-[220px_minmax(0,1fr)]">
               {/* Categories: a list on the left on large screens, pills above on phones */}
               {tabSlugs.length > 1 && (
                 <nav aria-label="Service categories" className="lg:sticky lg:top-[calc(var(--site-header-h,5rem)+1.5rem)] lg:self-start">

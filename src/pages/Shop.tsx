@@ -278,7 +278,7 @@ const Shop = () => {
                 {filtered.length} {filtered.length === 1 ? "piece" : "pieces"}
               </p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Sheet>
                 <SheetTrigger asChild>
                   <Button variant="outline" size="sm" className="lg:hidden">
