@@ -1,7 +1,9 @@
+import { SearchBox } from "@/components/ui/search-box";
+import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useId, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
-import { Crown, Loader2, Search, Trash2, UserRound } from "lucide-react";
+import { Crown, Loader2, Trash2, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -39,17 +41,24 @@ export interface DirectorySource {
   // Super admin only.
   update?: (id: string, input: { fullName?: string | null; phone?: string | null; location?: string | null; email?: string }) => Promise<DirectoryUserDetail>;
   remove?: (id: string) => Promise<void>;
+  // Studio admin only: the business's private notes about a customer.
+  saveNotes?: (id: string, notes: string) => Promise<unknown>;
 }
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 15;
 const ROLE_FILTERS: { value: DirectoryRole | ""; label: string }[] = [
   { value: "", label: "All" },
   { value: "CUSTOMER", label: "Customers" },
   { value: "ADMIN", label: "Admins" },
+  { value: "STAFF", label: "Staff" },
 ];
 
 const RoleBadge = ({ role, isOwner }: { role: DirectoryRole; isOwner: boolean }) =>
-  role === "ADMIN" ? (
+  role === "STAFF" ? (
+    <Badge variant="secondary" className="font-normal">
+      Staff
+    </Badge>
+  ) : role === "ADMIN" ? (
     <Badge variant="secondary" className="gap-1 font-medium">
       {isOwner && <Crown className="h-3 w-3" aria-hidden />}
       {isOwner ? "Owner" : "Admin"}
@@ -59,15 +68,6 @@ const RoleBadge = ({ role, isOwner }: { role: DirectoryRole; isOwner: boolean })
       Customer
     </Badge>
   );
-
-const useDebounced = <T,>(value: T, ms = 300) => {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), ms);
-    return () => clearTimeout(t);
-  }, [value, ms]);
-  return v;
-};
 
 /**
  * A searchable, paged table of studio users with a details drawer. With
@@ -81,6 +81,7 @@ export const UserDirectory = ({
   fixedRole,
   studioId,
   showStudioCustomers = false,
+  features,
 }: {
   source: DirectorySource;
   showStudio: boolean;
@@ -92,13 +93,16 @@ export const UserDirectory = ({
   studioId?: string;
   // In an admin's drawer, list their studio's customers (super admin).
   showStudioCustomers?: boolean;
+  // What this business has: a store has no bookings, a studio without a shop has no orders. Omitted (super admin): both.
+  features?: { booking: boolean; commerce: boolean };
 }) => {
   const [search, setSearch] = useState("");
   const [pickedRole, setRole] = useState<DirectoryRole | "">("");
   const role = fixedRole ?? pickedRole;
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
-  const q = useDebounced(search);
+  // SearchBox already waits for a pause and 3 characters.
+  const q = search;
 
   useEffect(() => setPage(1), [q, role]);
 
@@ -109,22 +113,22 @@ export const UserDirectory = ({
   });
 
   // Bookings and spend mean nothing for admin accounts.
-  const showActivity = fixedRole !== "ADMIN";
-  const cols = 3 + (showStudio ? 1 : 0) + (showActivity ? 2 : 0);
+  const showActivity = fixedRole !== "ADMIN" && role !== "ADMIN" && role !== "STAFF";
+  const hasBookings = features?.booking !== false;
+  const hasOrders = features ? features.commerce : true;
+  const cols = 3 + (showStudio ? 1 : 0) + (showActivity ? 1 + (hasBookings ? 1 : 0) + (hasOrders ? 1 : 0) : 0);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, email or phone"
-            className="pl-9"
-            aria-label={`Search ${noun}`}
-          />
-        </div>
+        <SearchBox
+          value={search}
+          onSearch={setSearch}
+          busy={isFetching && Boolean(search)}
+          placeholder="Search name, email or phone"
+          label={`Search ${noun}`}
+          className="w-full sm:max-w-sm"
+        />
         {!fixedRole && (
         <div role="tablist" aria-label="Filter by role" className="inline-flex rounded-lg border bg-muted/40 p-1">
           {ROLE_FILTERS.map((f) => (
@@ -152,7 +156,8 @@ export const UserDirectory = ({
               <TableHead>Name</TableHead>
               {showStudio && <TableHead>Studio</TableHead>}
               <TableHead>Role</TableHead>
-              {showActivity && <TableHead className="text-right">Bookings</TableHead>}
+              {showActivity && hasBookings && <TableHead className="text-right">Bookings</TableHead>}
+              {showActivity && hasOrders && <TableHead className="text-right">Orders</TableHead>}
               {showActivity && <TableHead className="text-right">Total spent</TableHead>}
               <TableHead>Joined</TableHead>
             </TableRow>
@@ -199,7 +204,8 @@ export const UserDirectory = ({
                   <TableCell>
                     <RoleBadge role={u.role} isOwner={u.isOwner} />
                   </TableCell>
-                  {showActivity && <TableCell className="text-right tabular-nums">{u.bookings}</TableCell>}
+                  {showActivity && hasBookings && <TableCell className="text-right tabular-nums">{u.bookings}</TableCell>}
+                  {showActivity && hasOrders && <TableCell className="text-right tabular-nums">{u.orders ?? 0}</TableCell>}
                   {showActivity && (
                     <TableCell className="text-right tabular-nums">{formatGHS(u.totalSpent)}</TableCell>
                   )}
@@ -227,6 +233,8 @@ export const UserDirectory = ({
         id={openId}
         showStudio={showStudio}
         showStudioCustomers={showStudioCustomers}
+        hasBookings={hasBookings}
+        hasOrders={hasOrders}
         onClose={() => setOpenId(null)}
       />
     </div>
@@ -305,12 +313,16 @@ const UserSheet = ({
   id: rootId,
   showStudio,
   showStudioCustomers,
+  hasBookings,
+  hasOrders,
   onClose,
 }: {
   source: DirectorySource;
   id: string | null;
   showStudio: boolean;
   showStudioCustomers: boolean;
+  hasBookings: boolean;
+  hasOrders: boolean;
   onClose: () => void;
 }) => {
   // Opening a customer from an admin's drawer stacks on top; Back returns.
@@ -422,10 +434,10 @@ const UserSheet = ({
               <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
                 {/* At a glance (customers only: admins don't book or buy) */}
                 {user.role === "CUSTOMER" && (
-                <div className="grid grid-cols-3 gap-3 text-center">
+                <div className={cn("grid gap-3 text-center", hasBookings && hasOrders ? "grid-cols-3" : "grid-cols-2")}>
                   {[
-                    ["Bookings", String(user.bookings)],
-                    ["Orders", String(user.orders)],
+                    ...(hasBookings ? [["Bookings", String(user.bookings)]] : []),
+                    ...(hasOrders ? [["Orders", String(user.orders)]] : []),
                     ["Spent", formatGHS(user.totalSpent)],
                   ].map(([label, value]) => (
                     <div key={label} className="rounded-lg border bg-muted/30 px-2 py-3">
@@ -489,7 +501,19 @@ const UserSheet = ({
                   )}
                 </dl>
 
-                {user.recentAppointments.length > 0 && (
+                {hasBookings && user.role === "CUSTOMER" && (user.favouriteService || user.lastVisit || user.noShows) ? (
+                  <dl className="divide-y">
+                    {user.favouriteService && <Field label="Favourite service">{user.favouriteService}</Field>}
+                    {user.lastVisit && <Field label="Last visit">{format(parseISO(user.lastVisit), "d MMM yyyy")}</Field>}
+                    {user.noShows ? <Field label="Missed bookings">{user.noShows}</Field> : null}
+                  </dl>
+                ) : null}
+
+                {source.saveNotes && user.role === "CUSTOMER" && (
+                  <CustomerNotes key={user.id} initial={user.notes ?? ""} save={(text) => source.saveNotes!(user.id, text)} />
+                )}
+
+                {hasBookings && user.recentAppointments.length > 0 && (
                   <section>
                     <h3 className="mb-2 text-sm font-semibold">Recent bookings</h3>
                     <ul className="divide-y rounded-md border text-sm">
@@ -510,7 +534,7 @@ const UserSheet = ({
                   </section>
                 )}
 
-                {user.recentOrders.length > 0 && (
+                {hasOrders && user.recentOrders.length > 0 && (
                   <section>
                     <h3 className="mb-2 text-sm font-semibold">Recent orders</h3>
                     <ul className="divide-y rounded-md border text-sm">
@@ -540,7 +564,7 @@ const UserSheet = ({
                 {!editable && user.role === "CUSTOMER" && (
                   <p className="rounded-md bg-muted/50 px-3 py-2.5 text-xs text-muted-foreground">
                     Customers update their own name and phone number from their account on your
-                    site. To remove a customer's account, contact Zuri Studios support.
+                    site. To remove a customer's account, contact Zuri support.
                   </p>
                 )}
               </div>
@@ -590,5 +614,27 @@ const UserSheet = ({
         </AlertDialogContent>
       </AlertDialog>
     </>
+  );
+};
+
+/** Private notes about a customer, seen only by the business's team. */
+const CustomerNotes = ({ initial, save }: { initial: string; save: (text: string) => Promise<unknown> }) => {
+  const { toast } = useToast();
+  const [text, setText] = useState(initial);
+  const mutation = useMutation({
+    mutationFn: () => save(text),
+    onSuccess: () => toast({ title: "Notes saved" }),
+    onError: (e) => toast({ variant: "destructive", title: "Couldn't save the notes", description: (e as Error).message }),
+  });
+  return (
+    <section className="space-y-2">
+      <h3 className="text-sm font-semibold">Notes</h3>
+      <p className="text-xs text-muted-foreground">Only your team sees these, for example allergies or how they like their hair done.</p>
+      <Textarea rows={4} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
+      <Button size="sm" variant="outline" disabled={mutation.isPending || text === initial} onClick={() => mutation.mutate()}>
+        {mutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        Save notes
+      </Button>
+    </section>
   );
 };

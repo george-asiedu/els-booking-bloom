@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { LoadMore } from "@/components/LoadMore";
+import { useCursorPages } from "@/hooks/useCursorPages";
 import { ServiceDetails } from "@/components/admin/RowDetails";
-import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Pencil, Trash2, Loader2, Scissors } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
@@ -81,7 +83,7 @@ const AdminServices = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const servicesQuery = useInfiniteQuery({
+  const servicesQuery = useCursorPages({
     queryKey: ["admin-services", "cursor-pages"],
     queryFn: ({ pageParam }) => servicesApi.listAllPage(pageParam),
     initialPageParam: undefined as string | undefined,
@@ -236,14 +238,14 @@ const AdminServices = () => {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-foreground">Services</h1>
-            <p className="text-muted-foreground">Manage your service offerings</p>
+            <p className="text-muted-foreground">What customers can book, with the price and how long it takes.</p>
           </div>
-          <Button onClick={openCreateDialog}>
+          <Button onClick={openCreateDialog} className="w-full sm:w-auto">
             <Plus className="h-4 w-4 mr-2" />
-            Add Service
+            Add service
           </Button>
         </div>
 
@@ -252,16 +254,22 @@ const AdminServices = () => {
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : services?.length === 0 ? (
-          <Card>
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Scissors className="h-12 w-12 text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">No services yet</p>
-              <Button className="mt-4" onClick={openCreateDialog}>
-                Add Your First Service
+          <Card className="border-dashed">
+            <CardContent className="flex flex-col items-center justify-center px-6 py-14 text-center">
+              <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-primary/10">
+                <Scissors className="h-7 w-7 text-primary" />
+              </span>
+              <p className="font-semibold">No services yet</p>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                Add what you offer, with a price and how long it takes. Customers can book it as soon as it's saved.
+              </p>
+              <Button className="mt-5" onClick={openCreateDialog}>
+                <Plus className="mr-2 h-4 w-4" /> Add your first service
               </Button>
             </CardContent>
           </Card>
         ) : (
+          <>
           <Card>
             <Table>
               <TableHeader>
@@ -339,15 +347,9 @@ const AdminServices = () => {
               </TableBody>
             </Table>
           </Card>
+          </>
         )}
-        {servicesQuery.hasNextPage && (
-          <div className="text-center">
-            <Button variant="outline" onClick={() => servicesQuery.fetchNextPage()} disabled={servicesQuery.isFetchingNextPage}>
-              {servicesQuery.isFetchingNextPage && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Load more services
-            </Button>
-          </div>
-        )}
+        <LoadMore query={servicesQuery} />
       </div>
 
       {/* Create/Edit Dialog */}
@@ -515,7 +517,7 @@ const AdminServices = () => {
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Service</AlertDialogTitle>
+            <AlertDialogTitle>Delete service</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to delete this service? This action cannot be undone.
             </AlertDialogDescription>

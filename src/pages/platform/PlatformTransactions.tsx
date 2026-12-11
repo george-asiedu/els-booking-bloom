@@ -1,11 +1,13 @@
+import { SearchBox } from "@/components/ui/search-box";
+import { LoadMore } from "@/components/LoadMore";
+import { useCursorPages } from "@/hooks/useCursorPages";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Loader2, Receipt } from "lucide-react";
 import { PlatformLayout } from "./PlatformLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -37,7 +39,7 @@ import {
 } from "@/lib/ledgerFormat";
 import { DateRangeField } from "@/components/admin/DateRangeFilter";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 15;
 
 const PlatformTransactions = () => {
   const [details, setDetails] = useState<LedgerEntryDTO | null>(null);
@@ -53,8 +55,8 @@ const PlatformTransactions = () => {
   const [to, setTo] = useState("");
 
   const studiosQuery = useQuery({
-    queryKey: ["platform-studios-forledger"],
-    queryFn: () => platformApi.listStudios(),
+    queryKey: ["platform", "studio-options"],
+    queryFn: () => platformApi.listStudioOptions(),
   });
 
   const filters = {
@@ -77,7 +79,7 @@ const PlatformTransactions = () => {
       }),
   });
 
-  const listQuery = useInfiniteQuery({
+  const listQuery = useCursorPages({
     queryKey: ["platform-ledger", filterKey],
     queryFn: ({ pageParam }) =>
       platformApi.listTransactions({
@@ -138,12 +140,7 @@ const PlatformTransactions = () => {
               </SelectContent>
             </Select>
 
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search reference, customer…"
-              className="w-[220px]"
-            />
+            <SearchBox value={search} onSearch={setSearch} placeholder="Search reference, customer…" className="w-[240px]" />
 
             <Select value={type} onValueChange={setType}>
               <SelectTrigger className="w-[160px]">
@@ -270,24 +267,7 @@ const PlatformTransactions = () => {
           </CardContent>
         </Card>
 
-        {listQuery.hasNextPage ? (
-          <div className="flex justify-center">
-            <Button
-              variant="outline"
-              onClick={() => listQuery.fetchNextPage()}
-              disabled={listQuery.isFetchingNextPage}
-            >
-              {listQuery.isFetchingNextPage ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Loading…
-                </>
-              ) : (
-                "Load more"
-              )}
-            </Button>
-          </div>
-        ) : null}
+        <LoadMore query={listQuery} />
 
         <p className="text-xs text-muted-foreground">
           A payment stuck on pending is normally settled by the reconciliation job.

@@ -1,3 +1,5 @@
+import { SignInCodeStep } from "@/components/auth/SignInCodeStep";
+import { StaffFirstVisit } from "@/components/auth/StaffFirstVisit";
 import { useState } from "react";
 import { useNavigate, Link, Navigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -51,6 +53,10 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 const AdminLogin = () => {
   const [isLoading, setIsLoading] = useState(false);
+  // Set once the password checked out and the account asks for a code.
+  const [codeFor, setCodeFor] = useState<LoginFormValues | null>(null);
+  // A team member whose account the owner created and who has no password yet.
+  const [firstVisit, setFirstVisit] = useState(false);
   const navigate = useNavigate();
   const { signIn, signOut } = useAuth();
   const { toast } = useToast();
@@ -64,9 +70,14 @@ const AdminLogin = () => {
     },
   });
 
-  const onSubmit = async (data: LoginFormValues) => {
+  const onSubmit = async (data: LoginFormValues, code?: string) => {
     setIsLoading(true);
-    const { error, user } = await signIn(data.email, data.password);
+    const { error, user, needsCode } = await signIn(data.email, data.password, code);
+    if (needsCode) {
+      setCodeFor(data);
+      setIsLoading(false);
+      return;
+    }
 
     if (error) {
       toast({
@@ -78,22 +89,22 @@ const AdminLogin = () => {
       return;
     }
 
-    if (user?.role !== "ADMIN") {
+    if (user?.role !== "ADMIN" && user?.role !== "STAFF") {
       signOut();
       setIsLoading(false);
       toast({
         variant: "destructive",
-        title: "Not an admin account",
-        description: "This login is for studio admins only.",
+        title: "Not a team account",
+        description: "This login is for the studio's owner and team.",
       });
       return;
     }
 
     toast({
-      title: "Welcome back!",
+      title: "Signed in",
       description: "You've successfully logged in.",
     });
-    navigate("/admin");
+    navigate(user.role === "STAFF" ? "/staff" : "/admin");
   };
 
   // Admin accounts belong to one studio. With none chosen (the platform's own
@@ -118,12 +129,19 @@ const AdminLogin = () => {
               </>
             )}
           </div>
-          <CardTitle>Admin Login</CardTitle>
-          <CardDescription>Sign in to manage {studioName}</CardDescription>
+          {firstVisit && <CardTitle>Set your password</CardTitle>}
+          <CardDescription>
+            {firstVisit ? `Welcome to ${studioName}` : "Sign in to your dashboard"}
+          </CardDescription>
         </CardHeader>
         <CardContent>
+          {firstVisit ? (
+            <StaffFirstVisit onBack={() => setFirstVisit(false)} onSignedIn={() => navigate("/staff")} />
+          ) : codeFor ? (
+            <SignInCodeStep loading={isLoading} onSubmit={(c) => onSubmit(codeFor, c)} onBack={() => setCodeFor(null)} />
+          ) : (
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit((d) => onSubmit(d))} className="space-y-4">
               <FormField
                 control={form.control}
                 name="email"
@@ -160,10 +178,18 @@ const AdminLogin = () => {
               </div>
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Sign In
+                Sign in
               </Button>
+              <button
+                type="button"
+                onClick={() => setFirstVisit(true)}
+                className="w-full text-center text-sm text-primary hover:underline"
+              >
+                First time here? Set your password
+              </button>
             </form>
           </Form>
+          )}
           <p className="mt-6 border-t pt-4 text-center text-sm text-muted-foreground">
             Not your studio?{" "}
             <button

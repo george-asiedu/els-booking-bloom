@@ -1,7 +1,10 @@
+import { ExportButton } from "@/components/admin/ExportButton";
+import { LoadMore } from "@/components/LoadMore";
+import { useCursorPages } from "@/hooks/useCursorPages";
 import { useState } from "react";
 import { RefundDetails } from "@/components/admin/RowDetails";
 import type { RefundDTO } from "@/lib/api";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Loader2, Receipt, ExternalLink } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
@@ -49,7 +52,7 @@ import {
 import { formatGHS } from "@/lib/currency";
 import { DateRangeField } from "@/components/admin/DateRangeFilter";
 
-const PAGE_SIZE = 25;
+const PAGE_SIZE = 15;
 
 const AdminTransactions = () => {
   const [search, setSearch] = useState("");
@@ -81,7 +84,7 @@ const AdminTransactions = () => {
       }),
   });
 
-  const listQuery = useInfiniteQuery({
+  const listQuery = useCursorPages({
     queryKey: ["admin-ledger", filterKey],
     queryFn: ({ pageParam }) =>
       transactionsApi.list({
@@ -97,7 +100,7 @@ const AdminTransactions = () => {
   // admin looking for "did that refund go through" is already looking at money.
   const refundsQuery = useQuery({
     queryKey: ["admin-refunds"],
-    queryFn: () => refundsApi.list({ limit: 25 }),
+    queryFn: () => refundsApi.list({ limit: 15 }),
   });
 
   const detailQuery = useQuery({
@@ -136,6 +139,9 @@ const AdminTransactions = () => {
             Every payment on your studio — bookings, shop orders, and your own
             subscription renewals.
           </p>
+          <div className="mt-3">
+            <ExportButton kind="transactions" />
+          </div>
         </div>
 
         <SummaryCards
@@ -358,24 +364,7 @@ const AdminTransactions = () => {
           </Card>
         ) : null}
 
-        {listQuery.hasNextPage ? (
-          <div className="flex justify-center">
-            <Button
-              variant="outline"
-              onClick={() => listQuery.fetchNextPage()}
-              disabled={listQuery.isFetchingNextPage}
-            >
-              {listQuery.isFetchingNextPage ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Loading…
-                </>
-              ) : (
-                "Load more"
-              )}
-            </Button>
-          </div>
-        ) : null}
+        <LoadMore query={listQuery} />
       </div>
 
       <Dialog open={!!openId} onOpenChange={(o) => !o && setOpenId(null)}>

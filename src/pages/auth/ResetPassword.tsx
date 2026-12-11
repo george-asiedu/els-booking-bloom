@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNoIndex } from "@/lib/seo";
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PASSWORD_RE, PASSWORD_RULE_MESSAGE } from "@/lib/passwordPolicy";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,11 +24,9 @@ const schema = z
   .object({
     password: z
       .string()
-      .min(8, "Password must be at least 8 characters")
-      .regex(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/,
-        "Include an uppercase letter, a lowercase letter, a number, and a special character",
-      ),
+      .min(PASSWORD_MIN_LENGTH, "Password must be at least 8 characters")
+      .max(PASSWORD_MAX_LENGTH, `At most ${PASSWORD_MAX_LENGTH} characters`)
+      .regex(PASSWORD_RE, PASSWORD_RULE_MESSAGE),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -37,6 +37,8 @@ const schema = z
 type FormValues = z.infer<typeof schema>;
 
 const ResetPassword = () => {
+  // Private page: keep it out of search results.
+  useNoIndex();
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -108,9 +110,9 @@ const ResetPassword = () => {
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>New Password</FormLabel>
+                        <FormLabel>New password</FormLabel>
                         <FormControl>
-                          <PasswordInput placeholder="••••••••" {...field} />
+                          <PasswordInput placeholder="••••••••" {...field} generate onGenerate={(pw) => { field.onChange(pw); form.setValue("confirmPassword", pw); }} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -121,7 +123,7 @@ const ResetPassword = () => {
                     name="confirmPassword"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Confirm Password</FormLabel>
+                        <FormLabel>Confirm password</FormLabel>
                         <FormControl>
                           <PasswordInput placeholder="••••••••" {...field} />
                         </FormControl>
@@ -144,7 +146,7 @@ const ResetPassword = () => {
                     to="/login"
                     className="text-primary hover:underline font-medium"
                   >
-                    Back to Sign In
+                    Back to sign in
                   </Link>
                 </p>
               </div>

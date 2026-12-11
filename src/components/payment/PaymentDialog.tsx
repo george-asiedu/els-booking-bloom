@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import PaystackPop from "@paystack/inline-js";
+import { celebrate } from "@/lib/confetti";
 import { Loader2, Smartphone, CreditCard, CheckCircle2 } from "lucide-react";
 import {
   Dialog,
@@ -20,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { paymentsApi, PaymentTarget } from "@/lib/api";
+import { Captcha, captchaEnabled, captchaReady } from "@/components/Captcha";
 import { formatGHS } from "@/lib/currency";
 
 // Paystack Ghana mobile-money provider codes.
@@ -87,6 +89,7 @@ export const PaymentDialog = ({
   const succeed = (reference: string) => {
     stopPolling();
     setStep("success");
+    celebrate();
     // Brief success state, then hand back to the caller.
     setTimeout(() => {
       onOpenChange(false);
@@ -150,9 +153,16 @@ export const PaymentDialog = ({
     }
   };
 
+  // The security check for the Mobile Money prompt (nothing to wait for when it is off).
+  const [checkReady, setCheckReady] = useState(!captchaEnabled);
+
   // ---- Mobile-money phone prompt ----
   const startMomo = async () => {
     if (!momoCharge) return;
+    if (!captchaReady()) {
+      setError("Complete the security check first.");
+      return;
+    }
     if (!/^\d{9,15}$/.test(phone.trim())) {
       setError("Enter a valid mobile-money number.");
       return;
@@ -207,7 +217,9 @@ export const PaymentDialog = ({
           <DialogDescription>
             {step === "success"
               ? "Payment received."
-              : `Amount due: ${amountLabel}`}
+              : target?.processing_fee
+                ? `Amount due: ${amountLabel} (includes a ${formatGHS(target.processing_fee)} payment processing fee)`
+                : `Amount due: ${amountLabel}`}
           </DialogDescription>
         </DialogHeader>
 
@@ -285,8 +297,9 @@ export const PaymentDialog = ({
                   placeholder="0244123456"
                 />
               </div>
+              <Captcha onChange={setCheckReady} />
               {error && <p className="text-sm text-destructive">{error}</p>}
-              <Button className="w-full" onClick={startMomo} disabled={busy}>
+              <Button className="w-full" onClick={startMomo} disabled={busy || !checkReady}>
                 {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Send prompt to my phone
               </Button>

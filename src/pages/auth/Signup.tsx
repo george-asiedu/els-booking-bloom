@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNoIndex } from "@/lib/seo";
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PASSWORD_RE, PASSWORD_RULE_MESSAGE } from "@/lib/passwordPolicy";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,17 +28,17 @@ const signupSchema = z.object({
   phone: z.string().min(10, "Please enter a valid phone number"),
   password: z
     .string()
-    .min(8, "Password must be at least 8 characters")
-    .regex(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/,
-      "Include an uppercase letter, a lowercase letter, a number, and a special character",
-    ),
+    .min(PASSWORD_MIN_LENGTH, "Password must be at least 8 characters")
+    .max(PASSWORD_MAX_LENGTH, `At most ${PASSWORD_MAX_LENGTH} characters`)
+    .regex(PASSWORD_RE, PASSWORD_RULE_MESSAGE),
   referralCode: z.string().optional(),
 });
 
 type SignupFormValues = z.infer<typeof signupSchema>;
 
 const Signup = () => {
+  // Private page: keep it out of search results.
+  useNoIndex();
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -80,8 +82,8 @@ const Signup = () => {
     }
 
     toast({
-      title: "Account created!",
-      description: `Welcome to ${studioName}!`,
+      title: "Account created",
+      description: `Welcome to ${studioName}.`,
     });
     navigate("/account");
   };
@@ -98,7 +100,7 @@ const Signup = () => {
                 </div>
               </div>
               <h1 className="text-3xl font-serif font-bold text-foreground mb-2">
-                Create Account
+                Create account
               </h1>
               <p className="text-muted-foreground">
                 Join us and earn rewards with every visit
@@ -113,7 +115,7 @@ const Signup = () => {
                     name="fullName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Full Name</FormLabel>
+                        <FormLabel>Full name</FormLabel>
                         <FormControl>
                           <Input placeholder="Your name" {...field} />
                         </FormControl>
@@ -145,7 +147,7 @@ const Signup = () => {
                     name="phone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Phone Number</FormLabel>
+                        <FormLabel>Phone number</FormLabel>
                         <FormControl>
                           <Input placeholder="(555) 123-4567" {...field} />
                         </FormControl>
@@ -161,7 +163,7 @@ const Signup = () => {
                       <FormItem>
                         <FormLabel>Password</FormLabel>
                         <FormControl>
-                          <PasswordInput placeholder="••••••••" {...field} />
+                          <PasswordInput placeholder="••••••••" {...field} generate onGenerate={field.onChange} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

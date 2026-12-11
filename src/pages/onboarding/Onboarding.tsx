@@ -1,20 +1,27 @@
 import { useEffect, useRef, useState } from "react";
+import { ShopCategoryPicker, StudioTypePicker } from "@/components/ShopCategoryPicker";
+import type { StudioType } from "@/lib/studioTemplates";
+import { passwordChecks } from "@/lib/passwordPolicy";
+import { type ShopCategoryId } from "@/lib/shopCategories";
 import { SignupSuccess } from "@/components/onboarding/SignupSuccess";
 import { PROCESSING, useProcessing } from "@/components/ProcessingOverlay";
 import { Link, useSearchParams } from "react-router-dom";
-import PaystackPop from "@paystack/inline-js";
+import { openPaystackCheckout } from "@/lib/paystackCheckout";
 import {
   Check,
   Loader2,
   ArrowRight,
   ArrowLeft,
   CheckCircle2,
+  AlertCircle,
+  Gift,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
-import { PLATFORM, PLANS, planPrice } from "@/config/platform";
+import { PLATFORM, PLANS, planPrice, productOf } from "@/config/platform";
 import { BrandLogo } from "@/components/BrandLogo";
 import { subscriptionSetup } from "@/lib/setupFee";
 import {
@@ -27,7 +34,6 @@ import {
 } from "@/lib/onboardingApi";
 import { useToast } from "@/hooks/use-toast";
 import { studioStore } from "@/lib/apiClient";
-import { celebrate } from "@/lib/confetti";
 import { formatGHS } from "@/lib/currency";
 
 const slugify = (s: string) =>
@@ -41,15 +47,42 @@ const Onboarding = () => {
   const processing = useProcessing();
 
   const [step, setStep] = useState(1);
-  const [plan, setPlan] = useState<Plan>(
-    params.get("plan") === "PREMIUM" ? "PREMIUM" : "STANDARD",
-  );
+  const [plan, setPlan] = useState<Plan>(() => {
+    const p = params.get("plan");
+    return p === "PREMIUM" || p === "STOREFRONT" ? p : "STANDARD";
+  });
+  // What the shop will sell: picks the shop website's design (Premium's shop
+  // and Storefront; required for Storefront).
+  // Everything the shop sells; the first is the main one (sets the design).
+  const [shopCategories, setShopCategories] = useState<ShopCategoryId[]>([]);
+  // Kinds of studio (booking plans); the first sets the website's wording.
+  const [studioTypes, setStudioTypes] = useState<StudioType[]>([]);
+  const product = productOf(plan);
+  const sellsProducts = plan !== "STANDARD";
   const [cadence, setCadence] = useState<Cadence>(
     params.get("cadence") === "YEARLY" ? "YEARLY" : "MONTHLY",
   );
   const [billingMode, setBillingMode] = useState<BillingMode>("SUBSCRIPTION");
   const [cfg, setCfg] = useState<OnboardingConfig | null>(null);
 
+  const [promoInput, setPromoInput] = useState("");
+  const [promo, setPromo] = useState<{ code: string; percent: number } | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [agreed, setAgreed] = useState(false);
+  const checkPromo = async () => {
+    setPromoError(null);
+    try {
+      setPromo(await onboardingApi.checkPromo(promoInput.trim(), plan));
+    } catch (err) {
+      setPromo(null);
+      setPromoError(err instanceof Error && err.message ? err.message : "We couldn't check that code. Please try again.");
+    }
+  };
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [codeBusy, setCodeBusy] = useState(false);
+  const [emailToken, setEmailToken] = useState("");
+  const [verifiedEmail, setVerifiedEmail] = useState("");
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
@@ -76,16 +109,31 @@ const Onboarding = () => {
   const commissionPct =
     plan === "PREMIUM"
       ? cfg?.commissionPremiumPercent ?? 0
-      : cfg?.commissionStandardPercent ?? 0;
+      : plan === "STOREFRONT"
+        ? cfg?.commissionStorefrontPercent ?? 0
+        : cfg?.commissionStandardPercent ?? 0;
   const setupFee =
-    plan === "PREMIUM" ? cfg?.setupFeePremium ?? 0 : cfg?.setupFeeStandard ?? 0;
+    plan === "PREMIUM"
+      ? cfg?.setupFeePremium ?? 0
+      : plan === "STOREFRONT"
+        ? cfg?.setupFeeStorefront ?? 0
+        : cfg?.setupFeeStandard ?? 0;
   const revShare = billingMode === "REVENUE_SHARE";
   // Subscription setup fee for the selected plan, when the platform sets one.
   const subSetup = revShare ? null : subscriptionSetup(cfg, plan, cadence);
   const per = cadence === "MONTHLY" ? "month" : "year";
-  // Amount charged now: the activation fee (revenue-share), the setup fee
-  // (subscription with one), or the first period's price.
-  const dueToday = revShare ? setupFee : subSetup ? subSetup.fee : price;
+  // Amount charged now: the activation fee (revenue-share), or the first
+  // period's price plus the one-time setup fee (subscription).
+  const setupNow = subSetup ? subSetup.fee : 0;
+  const dueToday = revShare ? setupFee : price + setupNow;
+  // Welcome discount (set by the super admin): off the plan price for the first
+  // months, subscription plans only. It never applies to the setup fee. A promo
+  // code and the welcome discount don't stack: the bigger one is used.
+  const welcomePct = !revShare ? cfg?.newStudioDiscountPercent ?? 0 : 0;
+  const welcomeMonths = cfg?.newStudioDiscountMonths ?? 0;
+  const dueTodayPct = revShare ? promo?.percent ?? 0 : Math.max(promo?.percent ?? 0, welcomePct);
+  const dueTodayAfter =
+    Math.round((revShare ? setupFee : price) * (1 - dueTodayPct / 100) * 100) / 100 + setupNow;
 
   // Load the platform billing config so we know whether to offer revenue-share.
   useEffect(() => {
@@ -136,11 +184,6 @@ const Onboarding = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Confetti once the studio is provisioned (paid, free rev-share, or resumed).
-  useEffect(() => {
-    if (done) celebrate();
-  }, [done]);
-
   const startPolling = (ref: string) => {
     if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
@@ -160,19 +203,54 @@ const Onboarding = () => {
 
   // Password rules — kept in step with the backend so an owner can sign in
   // right after onboarding.
-  const pwChecks = {
-    length: password.length >= 8,
-    lower: /[a-z]/.test(password),
-    upper: /[A-Z]/.test(password),
-    number: /\d/.test(password),
-    special: /[!@#$%^&*()_+\-=[\]{};'"\\|,.<>/?]/.test(password),
-  };
+  const pwChecks = passwordChecks(password);
   const passwordValid = Object.values(pwChecks).every(Boolean);
   const detailsValid =
     name.trim().length >= 2 &&
     slugState === "available" &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
     passwordValid;
+
+  // Email check between the details and payment. A confirmed address stays
+  // confirmed unless the owner changes it.
+  const sendCode = async () => {
+    setCodeBusy(true);
+    try {
+      await onboardingApi.sendEmailCode(email.trim());
+      setCodeSentTo(email.trim().toLowerCase());
+      setCode("");
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "We couldn't send the code",
+        description: err instanceof Error ? err.message : "Please try again.",
+      });
+    } finally {
+      setCodeBusy(false);
+    }
+  };
+  const continueFromDetails = () => {
+    if (emailToken && verifiedEmail === email.trim().toLowerCase()) setStep(3);
+    else void sendCode();
+  };
+  const confirmCode = async () => {
+    setCodeBusy(true);
+    try {
+      const token = await onboardingApi.confirmEmailCode(email.trim(), code);
+      setEmailToken(token);
+      setVerifiedEmail(email.trim().toLowerCase());
+      setCodeSentTo(null);
+      setStep(3);
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Code not accepted",
+        description: err instanceof Error ? err.message : "Please try again.",
+      });
+    } finally {
+      setCodeBusy(false);
+    }
+  };
 
   const pay = async () => {
     setSubmitting(true);
@@ -182,11 +260,18 @@ const Onboarding = () => {
         name: name.trim(),
         slug,
         ownerEmail: email.trim(),
+        emailToken,
+        promoCode: promo?.code ?? undefined,
+        ...(params.get("ref") ? { ref: params.get("ref")! } : {}),
         ownerPassword: password,
         ownerFullName: fullName.trim() || undefined,
         plan,
         cadence,
         billingMode,
+        ...(sellsProducts && shopCategories.length
+          ? { shopCategory: shopCategories[0], shopCategories }
+          : {}),
+        ...(plan !== "STOREFRONT" && studioTypes.length ? { studioTypes } : {}),
       });
       setReference(res.reference);
 
@@ -204,25 +289,25 @@ const Onboarding = () => {
       }
 
       processing.hide();
-      const popup = new PaystackPop();
-      popup.resumeTransaction(res.accessCode, {
-        onSuccess: () => {
-          setStep(4);
-          startPolling(res.reference);
-        },
-        onCancel: () =>
-          toast({
-            variant: "destructive",
-            title: "Payment cancelled",
-            description: "You can try again when you're ready.",
-          }),
-        onError: (err: { message?: string }) =>
-          toast({
-            variant: "destructive",
-            title: "Payment failed",
-            description: err?.message || "Please try again.",
-          }),
+      // A popup error is a failed payment, not a failure to start checkout.
+      const result = await openPaystackCheckout(res.accessCode).catch((err: unknown) => {
+        toast({
+          variant: "destructive",
+          title: "Payment failed",
+          description: err instanceof Error && err.message ? err.message : "Please try again.",
+        });
+        return null;
       });
+      if (result === "paid") {
+        setStep(4);
+        startPolling(res.reference);
+      } else if (result === "cancelled") {
+        toast({
+          variant: "destructive",
+          title: "Payment cancelled",
+          description: "You can try again when you're ready.",
+        });
+      }
     } catch (error) {
       toast({
         variant: "destructive",
@@ -278,10 +363,31 @@ const Onboarding = () => {
           />
         ) : step === 1 ? (
           <div className="rounded-2xl border border-border bg-card p-8">
-            <h1 className="mb-1 font-serif text-2xl font-bold">Choose your plan</h1>
-            <p className="mb-6 text-sm text-muted-foreground">
-              Booking is always included. Add the online shop with Premium.
+            <h1 className="mb-1 font-serif text-2xl font-bold">What are you setting up?</h1>
+            <p className="mb-5 text-sm text-muted-foreground">
+              A booking website for your beauty business, or an online shop for anything you sell.
             </p>
+            {/* Product: Zuri (booking) or Zuri Stores (a shop alone). */}
+            <div className="mb-8 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Product">
+              {([
+                ["studio", "Zuri Studios", "Bookings, payments and a website for your beauty business. Add a shop with Premium.", "STANDARD"],
+                ["storefront", "Zuri Stores", "An online shop of your own, for clothes, food, perfume or anything else you sell.", "STOREFRONT"],
+              ] as const).map(([id, title, text, first]) => (
+                <button
+                  key={id}
+                  role="radio"
+                  aria-checked={product === id}
+                  onClick={() => product !== id && setPlan(first)}
+                  className={`rounded-xl border p-4 text-left transition-colors ${
+                    product === id ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-primary/40"
+                  }`}
+                >
+                  <span className="font-semibold">{title}</span>
+                  <p className="mt-1 text-xs text-muted-foreground">{text}</p>
+                </button>
+              ))}
+            </div>
+            <h2 className="mb-3 font-semibold">Choose your plan</h2>
             <div className="mb-6 inline-flex rounded-full border border-border p-1">
               {(["MONTHLY", "YEARLY"] as const).map((c) => (
                 <button
@@ -295,8 +401,8 @@ const Onboarding = () => {
                 </button>
               ))}
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {PLANS.map((p) => (
+            <div className={`grid gap-4 ${product === "studio" ? "sm:grid-cols-2" : "max-w-md"}`}>
+              {PLANS.filter((p) => p.product === product).map((p) => (
                 <button
                   key={p.id}
                   onClick={() => setPlan(p.id)}
@@ -331,7 +437,7 @@ const Onboarding = () => {
                     const s = billingMode === "SUBSCRIPTION" ? subscriptionSetup(cfg, p.id, cadence) : null;
                     return s ? (
                       <p className="mt-1 text-xs font-medium text-foreground">
-                        {GHS(s.fee)} setup fee covers your first {s.months} months
+                        + {GHS(s.fee)} one-time setup fee on your first payment
                       </p>
                     ) : null;
                   })()}
@@ -347,6 +453,31 @@ const Onboarding = () => {
                 </button>
               ))}
             </div>
+            {/* What the studio does: sets the website's wording and look. */}
+            {plan !== "STOREFRONT" && (
+              <div className="mt-8">
+                <h2 className="mb-1 font-semibold">
+                  What does your studio do? <span className="font-normal text-muted-foreground">Pick all that apply</span>
+                </h2>
+                <p className="mb-4 text-sm text-muted-foreground">
+                  We'll write your website for it. You can change this later.
+                </p>
+                <StudioTypePicker value={studioTypes} onChange={setStudioTypes} />
+              </div>
+            )}
+            {/* What they'll sell: sets up the shop's design. */}
+            {sellsProducts && (
+              <div className="mt-8">
+                <h2 className="mb-1 font-semibold">
+                  What will you sell? <span className="font-normal text-muted-foreground">Pick all that apply</span>
+                  {plan === "PREMIUM" && <span className="font-normal text-muted-foreground"> (optional)</span>}
+                </h2>
+                <p className="mb-4 text-sm text-muted-foreground">
+                  We'll set up your shop with a design made for it. You just add your products.
+                </p>
+                <ShopCategoryPicker value={shopCategories} onChange={setShopCategories} />
+              </div>
+            )}
             {/* Billing mode — only when the platform offers revenue-share. */}
             {cfg?.revenueShareEnabled && (
               <div className="mt-8">
@@ -369,7 +500,7 @@ const Onboarding = () => {
                       {(() => {
                         const s = subscriptionSetup(cfg, plan, cadence);
                         return s
-                          ? `${GHS(s.fee)} setup fee for your first ${s.months} months, then ${GHS(price)}/${per}.`
+                          ? `${GHS(price)}/${per}, plus a one-time ${GHS(s.fee)} setup fee on your first payment.`
                           : `Pay ${GHS(price)}/${per} up front.`;
                       })()}{" "}
                       No cut of your sales.
@@ -400,17 +531,23 @@ const Onboarding = () => {
                   <ArrowLeft className="mr-2 h-4 w-4" /> Back
                 </Link>
               </Button>
-              <Button className="flex-1" onClick={() => setStep(2)}>
+              <Button
+                className="flex-1"
+                disabled={plan === "STOREFRONT" && shopCategories.length === 0}
+                onClick={() => setStep(2)}
+              >
                 Continue <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
           </div>
         ) : step === 2 ? (
           <div className="rounded-2xl border border-border bg-card p-8">
-            <h1 className="mb-6 font-serif text-2xl font-bold">Your studio details</h1>
+            <h1 className="mb-6 font-serif text-2xl font-bold">
+              {product === "storefront" ? "Your shop details" : "Your studio details"}
+            </h1>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="ob-name">Studio name</Label>
+                <Label htmlFor="ob-name">{product === "storefront" ? "Shop name" : "Studio name"}</Label>
                 <Input
                   id="ob-name"
                   value={name}
@@ -457,7 +594,7 @@ const Onboarding = () => {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="ob-password">Create a password</Label>
-                <PasswordInput id="ob-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Create a strong password" />
+                <PasswordInput id="ob-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Create a strong password" generate onGenerate={setPassword} />
                 <p className="text-xs text-muted-foreground">You'll use this to sign in to your dashboard.</p>
                 <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                   {[
@@ -478,14 +615,45 @@ const Onboarding = () => {
                 </ul>
               </div>
             </div>
-            <div className="mt-8 flex gap-3">
-              <Button variant="outline" onClick={() => setStep(1)}>
-                <ArrowLeft className="mr-2 h-4 w-4" /> Back
-              </Button>
-              <Button className="flex-1" disabled={!detailsValid} onClick={() => setStep(3)}>
-                Continue <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </div>
+            {codeSentTo === email.trim().toLowerCase() ? (
+              <div className="mt-6 space-y-3 rounded-lg border p-4">
+                <div>
+                  <Label htmlFor="ob-code">Enter the code we emailed you</Label>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    We sent a 6-digit code to {codeSentTo}. It expires in 15 minutes.
+                  </p>
+                </div>
+                <Input
+                  id="ob-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="123456"
+                  className="font-mono tracking-widest"
+                />
+                <div className="flex gap-3">
+                  <Button variant="outline" disabled={codeBusy} onClick={sendCode}>
+                    Send a new code
+                  </Button>
+                  <Button className="flex-1" disabled={codeBusy || code.length !== 6} onClick={confirmCode}>
+                    {codeBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Confirm email
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-8 flex gap-3">
+                <Button variant="outline" onClick={() => setStep(1)}>
+                  <ArrowLeft className="mr-2 h-4 w-4" /> Back
+                </Button>
+                <Button className="flex-1" disabled={!detailsValid || codeBusy} onClick={continueFromDetails}>
+                  {codeBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Continue <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </div>
+            )}
           </div>
         ) : step === 3 ? (
           <div className="rounded-2xl border border-border bg-card p-8">
@@ -500,13 +668,48 @@ const Onboarding = () => {
                     : "Plan subscription"
                 }
               />
+              {subSetup && (
+                <>
+                  <Row label={`First ${per}`} value={GHS(price)} />
+                  <Row label="One-time setup fee" value={GHS(subSetup.fee)} />
+                </>
+              )}
               <Row label="Studio" value={name} />
               <Row label="Web address" value={`${slug}`} mono />
               <Row label="Owner" value={email} />
+              <div className="flex gap-2 border-t border-border pt-3">
+                <Input
+                  value={promoInput}
+                  onChange={(e) => {
+                    setPromoInput(e.target.value);
+                    setPromoError(null);
+                  }}
+                  placeholder="Promo code (optional)"
+                  aria-label="Promo code"
+                  className="uppercase placeholder:normal-case"
+                />
+                <Button type="button" variant="outline" disabled={!promoInput.trim()} onClick={checkPromo}>
+                  Apply
+                </Button>
+              </div>
+              {promo && (
+                <p className="text-sm text-green-700 dark:text-green-400">
+                  {promo.code}: {promo.percent}% off today's payment.
+                </p>
+              )}
+              {promoError && (
+                <p role="alert" className="flex items-start gap-1.5 text-sm text-destructive">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                  {promoError}
+                </p>
+              )}
               <div className="flex items-center justify-between border-t border-border pt-3">
                 <span className="font-semibold">Due today</span>
                 <span className="font-serif text-xl font-bold text-primary">
-                  {GHS(dueToday)}
+                  {dueTodayPct > 0 && dueToday > 0 && (
+                    <span className="mr-2 text-sm font-normal text-muted-foreground line-through">{GHS(dueToday)}</span>
+                  )}
+                  {GHS(dueTodayAfter)}
                   {!revShare && !subSetup && (
                     <span className="text-sm font-normal text-muted-foreground">
                       /{cadence === "MONTHLY" ? "mo" : "yr"}
@@ -515,26 +718,47 @@ const Onboarding = () => {
                 </span>
               </div>
             </div>
+            {welcomePct > 0 && (
+              <div className="mt-4 flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm">
+                <Gift className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+                <p>
+                  <span className="font-semibold">Welcome offer: {welcomePct}% off your plan for your first {welcomeMonths} {welcomeMonths === 1 ? "month" : "months"}.</span>{" "}
+                  {`It comes off the plan price only (not the setup fee), including your renewals within ${welcomeMonths} ${welcomeMonths === 1 ? "month" : "months"} of signing up. After that the normal price applies.`}
+                </p>
+              </div>
+            )}
             <p className="mt-3 text-xs text-muted-foreground">
               {revShare
                 ? setupFee > 0
                   ? `A one-time ${GHS(setupFee)} activation fee today, then ${commissionPct}% of each customer payment. No recurring plan fee.`
                   : `No upfront fee. The platform takes ${commissionPct}% of each customer payment.`
                 : subSetup
-                  ? `The setup fee covers your first ${subSetup.months} months. After that your plan is ${GHS(price)}/${per}, which you renew from your dashboard. There are no automatic charges.`
-                  : `Covers one ${per}. You'll renew from your dashboard before it ends. There are no automatic charges.`}{" "}
-              By continuing you agree to our{" "}
-              <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Terms</a> and{" "}
-              <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Privacy Policy</a>.
+                  ? `Today covers your first ${per} (${GHS(price)}) plus the one-time ${GHS(subSetup.fee)} setup fee, which isn't refundable. Your next renewal is ${GHS(price)}/${per} with no setup fee, from your dashboard. There are no automatic charges.`
+                  : `Covers one ${per}. You'll renew from your dashboard before it ends. There are no automatic charges.`}
             </p>
-            <div className="mt-8 flex gap-3">
+            <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 text-sm">
+              <Checkbox
+                checked={agreed}
+                onCheckedChange={(v) => setAgreed(v === true)}
+                className="mt-0.5"
+                aria-required
+              />
+              <span>
+                I have read and agree to the{" "}
+                <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Terms of Service</a>{" "}
+                (including how Zuri handles my customers' information for me),{" "}
+                <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Privacy Policy</a> and{" "}
+                <a href="/refunds" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Refund Policy</a>.
+              </span>
+            </label>
+            <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
               <Button variant="outline" onClick={() => setStep(2)} disabled={submitting}>
                 <ArrowLeft className="mr-2 h-4 w-4" /> Back
               </Button>
-              <Button className="flex-1" onClick={pay} disabled={submitting}>
+              <Button className="h-auto min-h-10 flex-1 whitespace-normal py-2.5" onClick={pay} disabled={submitting || !agreed}>
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {dueToday > 0
-                  ? `Pay ${GHS(dueToday)} & create my studio`
+                {dueTodayAfter > 0
+                  ? `Pay ${GHS(dueTodayAfter)} & create my studio`
                   : "Create my studio"}
               </Button>
             </div>

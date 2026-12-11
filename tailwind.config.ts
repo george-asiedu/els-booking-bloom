@@ -15,6 +15,12 @@ export default {
   	},
   	extend: {
   		colors: {
+  			// Dark sections: ink on the light theme, a dark surface on the dark one
+  			// (bg-foreground would flip to near-white there).
+  			band: {
+  				DEFAULT: 'hsl(var(--band))',
+  				foreground: 'hsl(var(--band-foreground))'
+  			},
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
@@ -97,6 +103,10 @@ export default {
 			shimmer: {
 				'0%': { backgroundPosition: '-200% 0' },
 				'100%': { backgroundPosition: '200% 0' }
+			},
+			nudge: {
+				'0%, 100%': { transform: 'translateX(0)', opacity: '0.45' },
+				'50%': { transform: 'translateX(5px)', opacity: '1' }
 			}
 		},
 		animation: {
@@ -104,7 +114,8 @@ export default {
 			'accordion-up': 'accordion-up 0.2s ease-out',
 			'fade-in': 'fade-in 0.5s ease-out forwards',
 			'slide-in': 'slide-in 0.3s ease-out forwards',
-			shimmer: 'shimmer 2s infinite linear'
+			shimmer: 'shimmer 2s infinite linear',
+			nudge: 'nudge 1.3s ease-in-out infinite'
 		},
   		boxShadow: {
   			'2xs': 'var(--shadow-2xs)',

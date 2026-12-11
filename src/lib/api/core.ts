@@ -13,7 +13,7 @@ export interface CursorPage<T> {
   limit: number;
 }
 
-export const cursorQuery = (cursor?: string | null, limit = 25) => {
+export const cursorQuery = (cursor?: string | null, limit = 15) => {
   const params = new URLSearchParams({ limit: String(limit) });
   if (cursor) params.set("cursor", cursor);
   return params.toString();
@@ -26,7 +26,7 @@ export const cursorPage = <T>(res: Envelope<T[]>): CursorPage<T> => ({
   limit: res.pagination?.limit ?? res.data.length,
 });
 
-export type MediaUploadCategory = "gallery" | "services" | "products" | "appointments" | "studio" | "profiles" | "reviews" | "misc";
+export type MediaUploadCategory = "gallery" | "services" | "products" | "appointments" | "studio" | "staff" | "profiles" | "reviews" | "requests" | "misc";
 
 /** Uploads media in 10 MiB chunks straight from the browser to private S3. */
 export const uploadStudioMedia = async (file: File, category: MediaUploadCategory): Promise<string> => {

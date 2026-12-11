@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { useCursorPages } from "@/hooks/useCursorPages";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Lightbulb } from "lucide-react";
+import { LoadMore } from "@/components/LoadMore";
+import { FileText, Loader2, Lightbulb } from "lucide-react";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -30,11 +33,15 @@ const PlatformRequests = () => {
   const { toast } = useToast();
   const [filter, setFilter] = useState<FeatureRequestStatus | "ALL">("ALL");
 
-  const { data: requests = [], isLoading } = useQuery({
+  const requestsQuery = useCursorPages({
     queryKey: ["platform", "feature-requests", filter],
-    queryFn: () =>
-      platformApi.listFeatureRequests(filter === "ALL" ? undefined : filter),
+    queryFn: ({ pageParam }) =>
+      platformApi.listFeatureRequestsPage(filter === "ALL" ? undefined : filter, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => (last.hasMore ? last.nextCursor ?? undefined : undefined),
   });
+  const requests = requestsQuery.data?.pages.flatMap((pg) => pg.items) ?? [];
+  const isLoading = requestsQuery.isLoading;
 
   const mutation = useMutation({
     mutationFn: ({
@@ -56,6 +63,19 @@ const PlatformRequests = () => {
         title: "Update failed",
         description: err instanceof Error ? err.message : "Please try again.",
       }),
+  });
+
+  const [fees, setFees] = useState<Record<string, string>>({});
+  const [monthlyFees, setMonthlyFees] = useState<Record<string, string>>({});
+  const feeMutation = useMutation({
+    mutationFn: ({ id, fee, monthly }: { id: string; fee: number; monthly?: number }) =>
+      platformApi.setFeatureRequestFee(id, fee, monthly),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["platform", "feature-requests"] });
+      toast({ title: "Fee set", description: "The studio has been told. The first amount is added to their next renewal; any monthly amount is added to every renewal after that." });
+    },
+    onError: (err) =>
+      toast({ variant: "destructive", title: "Couldn't set the fee", description: err instanceof Error ? err.message : "Please try again." }),
   });
 
   return (
@@ -118,9 +138,67 @@ const PlatformRequests = () => {
                     <p className="mt-1 text-sm text-muted-foreground">
                       {r.description}
                     </p>
+                    {!!r.images?.length && (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {r.images.map((src, i) => (
+                          <a key={src} href={src} target="_blank" rel="noreferrer" aria-label={`Open picture ${i + 1}`}>
+                            <img src={src} alt="" className="h-20 w-20 rounded-md border border-border object-cover" loading="lazy" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                    {r.documentUrl && (
+                      <a href={r.documentUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
+                        <FileText className="h-4 w-4" /> {r.documentName || "Document"}
+                      </a>
+                    )}
                     <p className="mt-2 text-xs text-muted-foreground">
                       {format(new Date(r.createdAt), "MMM d, yyyy")}
                     </p>
+                    {r.status !== "DONE" && r.status !== "DECLINED" && (
+                      <form
+                        className="mt-3 flex flex-wrap items-center gap-2"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const fee = Number(fees[r.id] ?? r.feeAmount ?? "");
+                          const monthly = Number(monthlyFees[r.id] ?? r.monthlyFee ?? 0);
+                          if (Number.isFinite(fee) && fees[r.id] !== "")
+                            feeMutation.mutate({ id: r.id, fee, monthly: Number.isFinite(monthly) ? monthly : 0 });
+                        }}
+                      >
+                        <label htmlFor={`fee-${r.id}`} className="text-xs text-muted-foreground">First renewal (GHS)</label>
+                        <Input
+                          id={`fee-${r.id}`}
+                          type="number"
+                          min={0}
+                          step="0.01"
+                          className="h-8 w-28"
+                          placeholder={r.feeAmount != null ? String(r.feeAmount) : "e.g. 200"}
+                          value={fees[r.id] ?? ""}
+                          onChange={(e) => setFees({ ...fees, [r.id]: e.target.value })}
+                        />
+                        <label htmlFor={`monthly-${r.id}`} className="text-xs text-muted-foreground">then every month (GHS)</label>
+                        <Input
+                          id={`monthly-${r.id}`}
+                          type="number"
+                          min={0}
+                          step="0.01"
+                          className="h-8 w-28"
+                          placeholder={r.monthlyFee != null ? String(r.monthlyFee) : "e.g. 20"}
+                          value={monthlyFees[r.id] ?? ""}
+                          onChange={(e) => setMonthlyFees({ ...monthlyFees, [r.id]: e.target.value })}
+                        />
+                        <Button type="submit" size="sm" variant="outline" disabled={feeMutation.isPending || (fees[r.id] ?? "") === ""}>
+                          {r.feeAmount != null ? "Update fee" : "Set fee"}
+                        </Button>
+                        {r.feeAmount != null && (
+                          <span className="text-xs text-muted-foreground">
+                            {r.feeAmount > 0 ? `Currently GHS ${r.feeAmount.toFixed(2)}` : "Currently free"}
+                            {r.monthlyFee ? `, then GHS ${r.monthlyFee.toFixed(2)} a month` : ""}
+                          </span>
+                        )}
+                      </form>
+                    )}
                   </div>
                   <div className="shrink-0">
                     <Select
@@ -150,6 +228,7 @@ const PlatformRequests = () => {
           ))}
         </div>
       )}
+      <LoadMore query={requestsQuery} label="Load more requests" />
     </PlatformLayout>
   );
 };

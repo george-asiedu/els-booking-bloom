@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { platformApi, PlatformBillingConfig } from "@/lib/platformApi";
+import { BillingPromos } from "@/components/platform/BillingPromos";
 import { PlatformLayout } from "./PlatformLayout";
 import { useToast } from "@/hooks/use-toast";
 import { formatGHS } from "@/lib/currency";
@@ -15,15 +16,17 @@ import { YEARLY_FREE_MONTHS } from "@/config/platform";
 const yearlyFrom = (monthly: number) =>
   Math.round(monthly * (12 - YEARLY_FREE_MONTHS) * 100) / 100;
 
-type Plan = "STANDARD" | "PREMIUM";
+type Plan = "STANDARD" | "PREMIUM" | "STOREFRONT";
 type Cadence = "MONTHLY" | "YEARLY";
 const PLANS: { id: Plan; name: string }[] = [
   { id: "STANDARD", name: "Standard" },
   { id: "PREMIUM", name: "Premium" },
+  { id: "STOREFRONT", name: "Storefront" },
 ];
+const PLAN_KEY = { STANDARD: "Standard", PREMIUM: "Premium", STOREFRONT: "Storefront" } as const;
 
 const priceKey = (plan: Plan, cadence: Cadence) =>
-  `price${plan === "PREMIUM" ? "Premium" : "Standard"}${cadence === "YEARLY" ? "Yearly" : "Monthly"}` as const;
+  `price${PLAN_KEY[plan]}${cadence === "YEARLY" ? "Yearly" : "Monthly"}` as const;
 
 const PlatformBilling = () => {
   const queryClient = useQueryClient();
@@ -71,9 +74,7 @@ const PlatformBilling = () => {
   const num = (v: string) => (v === "" ? 0 : Number(v));
   const set = (patch: Partial<PlatformBillingConfig>) => setForm({ ...form, ...patch });
   const setupFee = (plan: Plan) =>
-    plan === "PREMIUM" ? form.subscriptionSetupFeePremium : form.subscriptionSetupFeeStandard;
-  const coverMonths = (cadence: Cadence) =>
-    cadence === "YEARLY" ? form.setupFeeMonthsYearly : form.setupFeeMonthsMonthly;
+    form[`subscriptionSetupFee${PLAN_KEY[plan]}` as const];
 
   return (
     <PlatformLayout>
@@ -136,23 +137,18 @@ const PlatformBilling = () => {
           </CardHeader>
           <CardContent className="space-y-6">
             <p className="text-sm text-muted-foreground">
-              New studios pay this at signup instead of their first month or year. Set a plan's
-              fee to 0 to turn it off for that plan.
+              A one-time fee added to a new studio's first payment. If a plan is GHS 200 and the
+              setup fee is GHS 100, the studio pays GHS 300 at signup, then GHS 200 at each
+              renewal. Set a plan's fee to 0 to turn it off for that plan.
             </p>
 
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-3">
               {PLANS.map((plan) => (
                 <Field
                   key={plan.id}
                   label={`${plan.name} setup fee`}
                   value={setupFee(plan.id)}
-                  onChange={(v) =>
-                    set(
-                      plan.id === "PREMIUM"
-                        ? { subscriptionSetupFeePremium: num(v) }
-                        : { subscriptionSetupFeeStandard: num(v) },
-                    )
-                  }
+                  onChange={(v) => set({ [`subscriptionSetupFee${PLAN_KEY[plan.id]}`]: num(v) })}
                   suffix="GHS"
                 />
               ))}
@@ -160,28 +156,49 @@ const PlatformBilling = () => {
 
             <div className="space-y-3 border-t pt-5">
               <div>
-                <p className="font-medium">How long the setup fee covers</p>
+                <p className="font-medium">Welcome discount</p>
                 <p className="text-sm text-muted-foreground">
-                  This depends on how a studio chooses to pay, not on which plan it picks. It's
-                  the same for Standard and Premium.
+                  Every new studio or store on a subscription gets this much off its plan price for
+                  its first months. It ends by itself, so you control your margin. Set 0% to switch
+                  it off. Studios see it on the signup page and in their billing.
                 </p>
               </div>
               <div className="grid gap-6 sm:grid-cols-2">
                 <Field
-                  label="Studios paying monthly"
-                  value={form.setupFeeMonthsMonthly}
-                  onChange={(v) => set({ setupFeeMonthsMonthly: num(v) })}
+                  label="Discount"
+                  value={form.newStudioDiscountPercent}
+                  onChange={(v) => set({ newStudioDiscountPercent: num(v) })}
+                  suffix="%"
+                  min={0}
+                  max={100}
+                />
+                <Field
+                  label="Lasts for"
+                  value={form.newStudioDiscountMonths}
+                  onChange={(v) => set({ newStudioDiscountMonths: num(v) })}
                   suffix="months"
                   min={1}
                   max={24}
                 />
+              </div>
+            </div>
+
+            <div className="space-y-3 border-t pt-5">
+              <div>
+                <p className="font-medium">Reactivation fee</p>
+                <p className="text-sm text-muted-foreground">
+                  A suspended account pays its plan price plus this fee to come back, so the total
+                  already includes the subscription. Expiry and suspension emails tell the studio
+                  about it. Set 0 for no fee.
+                </p>
+              </div>
+              <div className="grid gap-6 sm:grid-cols-2">
                 <Field
-                  label="Studios paying yearly"
-                  value={form.setupFeeMonthsYearly}
-                  onChange={(v) => set({ setupFeeMonthsYearly: num(v) })}
-                  suffix="months"
-                  min={1}
-                  max={24}
+                  label="Reactivation fee"
+                  value={form.reactivationFee}
+                  onChange={(v) => set({ reactivationFee: num(v) })}
+                  suffix="GHS"
+                  min={0}
                 />
               </div>
             </div>
@@ -202,7 +219,7 @@ const PlatformBilling = () => {
                           {plan.name}, paying {cadence === "YEARLY" ? "yearly" : "monthly"}:
                         </span>{" "}
                         {fee > 0
-                          ? `${formatGHS(fee)} at signup, covering the first ${coverMonths(cadence)} months, then ${then}.`
+                          ? `${formatGHS(price + fee)} at signup (${formatGHS(price)} plan + ${formatGHS(fee)} setup fee), then ${then}.`
                           : `No setup fee. ${then} from signup.`}
                       </li>
                     );
@@ -240,7 +257,7 @@ const PlatformBilling = () => {
               The plan a studio picks sets its commission and one-time activation fee. This is
               separate from the setup fee above.
             </p>
-            <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-3">
               <div className="space-y-4">
                 <p className="font-semibold">Standard</p>
                 <Field
@@ -273,6 +290,22 @@ const PlatformBilling = () => {
                   suffix="GHS"
                 />
               </div>
+              <div className="space-y-4">
+                <p className="font-semibold">Storefront</p>
+                <Field
+                  label="Commission per transaction"
+                  value={form.commissionStorefrontPercent}
+                  onChange={(v) => set({ commissionStorefrontPercent: num(v) })}
+                  suffix="%"
+                  max={100}
+                />
+                <Field
+                  label="One-time activation fee"
+                  value={form.setupFeeStorefront}
+                  onChange={(v) => set({ setupFeeStorefront: num(v) })}
+                  suffix="GHS"
+                />
+              </div>
             </div>
             <p className="text-xs text-muted-foreground">
               An activation fee of 0 means revenue-share studios are created immediately with no
@@ -280,6 +313,8 @@ const PlatformBilling = () => {
             </p>
           </CardContent>
         </Card>
+
+        <BillingPromos />
 
         <div className="sticky bottom-4 flex justify-end">
           <Button onClick={() => save.mutate()} disabled={save.isPending} size="lg" className="shadow-lg">

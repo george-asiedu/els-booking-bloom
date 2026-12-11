@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNoIndex } from "@/lib/seo";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -25,6 +26,8 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 const ForgotPassword = () => {
+  // Private page: keep it out of search results.
+  useNoIndex();
   const [isLoading, setIsLoading] = useState(false);
   const [isSent, setIsSent] = useState(false);
   const { toast } = useToast();
@@ -63,7 +66,7 @@ const ForgotPassword = () => {
                 </div>
               </div>
               <h1 className="text-3xl font-serif font-bold text-foreground mb-2">
-                Forgot Password
+                Forgot password
               </h1>
               <p className="text-muted-foreground">
                 Enter your email and we'll send you a reset link
@@ -84,7 +87,7 @@ const ForgotPassword = () => {
                     reset your password. The link is valid for 1 hour.
                   </p>
                   <Button asChild className="w-full">
-                    <Link to="/login">Back to Sign In</Link>
+                    <Link to="/login">Back to sign in</Link>
                   </Button>
                 </div>
               ) : (

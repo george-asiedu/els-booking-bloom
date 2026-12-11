@@ -33,6 +33,7 @@ export const Footer = () => {
     ...(features.gallery ? [{ label: "Gallery", to: "/gallery" }] : []),
     ...(features.commerce ? [{ label: "Shop", to: "/shop" }] : []),
     { label: "Book an appointment", to: "/book" },
+    { label: "Gift cards", to: "/gift-cards" },
     { label: "Contact", to: "/contact" },
   ];
 
@@ -130,7 +131,16 @@ export const Footer = () => {
           <p>
             © {new Date().getFullYear()} {studioName}
           </p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link to="/policies" className="transition-colors hover:text-primary">
+              Policies
+            </Link>
+            <Link to="/privacy" className="transition-colors hover:text-primary">
+              Privacy
+            </Link>
+            <Link to="/terms" className="transition-colors hover:text-primary">
+              Terms
+            </Link>
             <Link to="/admin/login" className="transition-colors hover:text-primary">
               Studio login
             </Link>
@@ -140,7 +150,7 @@ export const Footer = () => {
               rel="noreferrer"
               className="text-xs transition-colors hover:text-primary"
             >
-              Made with Zuri Studios
+              Powered by Zuri
             </a>
           </div>
         </div>

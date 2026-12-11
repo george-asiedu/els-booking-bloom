@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { isStrongPassword } from "@/lib/passwordPolicy";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Upload, User, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -112,9 +113,7 @@ export const ProfileEditDialog = ({
       toast({ variant: "destructive", title: "Enter your current password" });
       return;
     }
-    const strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/.test(
-      newPassword,
-    );
+    const strong = isStrongPassword(newPassword);
     if (!strong) {
       toast({
         variant: "destructive",
@@ -146,7 +145,7 @@ export const ProfileEditDialog = ({
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Profile</DialogTitle>
+          <DialogTitle>Edit profile</DialogTitle>
         </DialogHeader>
         <form
           onSubmit={(e) => {
@@ -186,7 +185,7 @@ export const ProfileEditDialog = ({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="fullName">Full Name</Label>
+            <Label htmlFor="fullName">Full name</Label>
             <Input
               id="fullName"
               value={fullName}
@@ -250,7 +249,7 @@ export const ProfileEditDialog = ({
         >
           <div className="flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-primary" />
-            <p className="font-medium text-sm">Change Password</p>
+            <p className="font-medium text-sm">Change password</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="currentPassword">Current password</Label>
@@ -269,6 +268,11 @@ export const ProfileEditDialog = ({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="••••••••"
+                generate
+                onGenerate={(pw) => {
+                  setNewPassword(pw);
+                  setConfirmPassword(pw);
+                }}
               />
             </div>
             <div className="space-y-2">

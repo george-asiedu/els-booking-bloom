@@ -1,5 +1,7 @@
 import { useState, useRef } from "react";
-import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { LoadMore } from "@/components/LoadMore";
+import { useCursorPages } from "@/hooks/useCursorPages";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Loader2, ImageIcon, Upload, EyeOff } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
@@ -54,7 +56,7 @@ const AdminGallery = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const imagesQuery = useInfiniteQuery({
+  const imagesQuery = useCursorPages({
     queryKey: ["admin-gallery", "cursor-pages"],
     queryFn: ({ pageParam }) => galleryApi.listAllPage(pageParam),
     initialPageParam: undefined as string | undefined,
@@ -108,20 +110,16 @@ const AdminGallery = () => {
       galleryApi.update(id, patch),
     onMutate: async ({ id, patch }) => {
       await queryClient.cancelQueries({ queryKey: ["admin-gallery"] });
-      const previous = queryClient.getQueryData(["admin-gallery", "cursor-pages"]);
-      queryClient.setQueryData<typeof imagesQuery.data>(["admin-gallery", "cursor-pages"], (data) =>
-        data && {
-          ...data,
-          pages: data.pages.map((pg) => ({
-            ...pg,
-            items: pg.items.map((it) => (it.id === id ? { ...it, ...patch } : it)),
-          })),
-        },
+      // Each page is cached on its own (hooks/useCursorPages): update them all.
+      type GalleryPage = NonNullable<typeof imagesQuery.data>["pages"][number];
+      const previous = queryClient.getQueriesData<GalleryPage>({ queryKey: ["admin-gallery", "cursor-pages"] });
+      queryClient.setQueriesData<GalleryPage>({ queryKey: ["admin-gallery", "cursor-pages"] }, (pg) =>
+        pg && { ...pg, items: pg.items.map((it) => (it.id === id ? { ...it, ...patch } : it)) },
       );
       return { previous };
     },
     onError: (error, _vars, ctx) => {
-      if (ctx?.previous) queryClient.setQueryData(["admin-gallery", "cursor-pages"], ctx.previous);
+      for (const [key, data] of ctx?.previous ?? []) queryClient.setQueryData(key, data);
       toast({ variant: "destructive", title: "Couldn't save", description: error.message });
     },
     onSuccess: (_saved, { patch }) => {
@@ -151,8 +149,8 @@ const AdminGallery = () => {
       setDeleteId(null);
       setOpenId(null);
       toast({
-        title: "Image deleted",
-        description: "The image has been removed from your gallery.",
+        title: "Moved to the trash",
+        description: "You can restore it from the Storage page for 30 days.",
       });
     },
     onError: (error) => {
@@ -218,7 +216,7 @@ const AdminGallery = () => {
           </div>
           <Button onClick={() => setIsDialogOpen(true)}>
             <Plus className="h-4 w-4 mr-2" />
-            Add Media
+            Add media
           </Button>
         </div>
 
@@ -232,7 +230,7 @@ const AdminGallery = () => {
               <ImageIcon className="h-12 w-12 text-muted-foreground mb-4" />
               <p className="text-muted-foreground">No media in your gallery</p>
               <Button className="mt-4" onClick={() => setIsDialogOpen(true)}>
-                Upload Your First Media
+                Upload your first media
               </Button>
             </CardContent>
           </Card>
@@ -286,7 +284,7 @@ const AdminGallery = () => {
                           )}
                         />
                         {image.media_type === "video" && (
-                          <span className="absolute left-2 top-2 rounded bg-foreground/70 px-1.5 py-0.5 text-[10px] font-medium text-background">
+                          <span className="absolute left-2 top-2 rounded bg-band/70 px-1.5 py-0.5 text-[10px] font-medium text-band-foreground">
                             Video
                           </span>
                         )}
@@ -325,14 +323,7 @@ const AdminGallery = () => {
             )}
           </>
         )}
-        {imagesQuery.hasNextPage && (
-          <div className="mt-6 text-center">
-            <Button variant="outline" onClick={() => imagesQuery.fetchNextPage()} disabled={imagesQuery.isFetchingNextPage}>
-              {imagesQuery.isFetchingNextPage && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Load more media
-            </Button>
-          </div>
-        )}
+        <LoadMore query={imagesQuery} />
       </div>
 
       {/* Upload Dialog */}
@@ -342,7 +333,7 @@ const AdminGallery = () => {
       }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Upload Media</DialogTitle>
+            <DialogTitle>Upload media</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
@@ -437,9 +428,9 @@ const AdminGallery = () => {
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete from your gallery?</AlertDialogTitle>
+            <AlertDialogTitle>Move to the trash?</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes it for good. To take it off your site but keep it, switch it off instead.
+              It comes off your site now and waits in the trash for 30 days, where you can restore it. It still counts towards your storage until it is deleted for good. To hide it but keep it, switch it off instead.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -448,7 +439,7 @@ const AdminGallery = () => {
               onClick={() => deleteId && deleteMutation.mutate(deleteId)}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              Move to trash
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

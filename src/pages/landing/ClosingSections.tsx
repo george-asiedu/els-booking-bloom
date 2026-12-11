@@ -1,16 +1,75 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Mail } from "lucide-react";
+import { Check, Gift, GraduationCap, Mail, Users, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/BrandLogo";
 import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
-import { PLATFORM, PLANS, planPrice, studioUrl, YEARLY_FREE_MONTHS } from "@/config/platform";
+import { PLATFORM, PLANS, planPrice, YEARLY_FREE_MONTHS } from "@/config/platform";
 import { cn } from "@/lib/utils";
 import { GHS, FAQ, isWhatsapp, contactHref } from "./content";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { whatsappLink } from "@/lib/whatsapp";
 import { FooterCol } from "./Visuals";
 import { hasNoSetupFee, subscriptionSetup, useOnboardingConfig } from "@/lib/setupFee";
+
+/** Free online training for every new business; in-person for a fee. */
+const TEACH = [
+  {
+    icon: GraduationCap,
+    title: "Learn at your own pace",
+    text: "Short guides inside your dashboard, in the order you need them. Each step is checked against your account, so you know it is really done.",
+    tag: "Free",
+  },
+  {
+    icon: Video,
+    title: "Join a live session",
+    text: "Bring your questions to a live online session and follow along with other business owners.",
+    tag: "Free",
+  },
+  {
+    icon: Users,
+    title: "Have us beside you",
+    text: "Prefer a person? We come to your business and set it up with you. We confirm the fee before anything is booked.",
+    tag: "Fee on request",
+  },
+];
+
+export const TrainingSection = () => (
+  <section id="training" className="relative overflow-hidden bg-band py-16 text-band-foreground md:py-24">
+    <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/15 blur-3xl" aria-hidden />
+    <div className="container relative mx-auto px-4">
+      <div className="mx-auto max-w-2xl text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Free training</p>
+        <h2 className="mt-3 text-balance font-serif text-3xl font-semibold md:text-5xl">We&apos;ll teach you. It&apos;s free.</h2>
+        <p className="mt-4 text-band-foreground/70">
+          You do not need to be good with technology. Every new business gets training that gets you running it yourself, usually within a day.
+        </p>
+      </div>
+      <ol className="relative mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-3">
+        {TEACH.map((t, i) => (
+          <li key={t.title} className="relative rounded-2xl border border-band-foreground/15 bg-band-foreground/5 p-6 backdrop-blur-sm">
+            <div className="flex items-center justify-between">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                <t.icon className="h-5 w-5" aria-hidden />
+              </span>
+              <span className="text-xs font-semibold tabular-nums text-band-foreground/40">0{i + 1}</span>
+            </div>
+            <h3 className="mt-5 font-serif text-xl font-semibold">{t.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-band-foreground/70">{t.text}</p>
+            <span className={cn("mt-4 inline-block rounded-full px-3 py-1 text-xs font-semibold", t.tag === "Free" ? "bg-primary/20 text-primary" : "bg-band-foreground/10 text-band-foreground/80")}>
+              {t.tag}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-9 text-center">
+        <Button size="lg" className="rounded-full px-8" asChild>
+          <Link to="/onboarding">Set up your website</Link>
+        </Button>
+      </div>
+    </div>
+  </section>
+);
 
 export const PricingSection = () => {
   const [cadence, setCadence] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
@@ -26,17 +85,24 @@ export const PricingSection = () => {
           <div className="mx-auto mb-10 max-w-2xl text-center">
             <div>
               <h2 className="font-serif text-3xl font-semibold md:text-5xl">
-                Two plans, paid monthly or yearly.
+                Simple plans, paid monthly or yearly.
               </h2>
               <p className="mt-4 text-muted-foreground">
-                Both include bookings, payments and your website. Premium adds an
-                online shop.{" "}
+                Zuri Studios (Standard and Premium) is for businesses with bookings, and
+                Premium adds an online shop. Zuri Stores is a shop on its own, for
+                anything you sell.{" "}
                 {anySetup
-                  ? `A setup fee at signup covers your first ${anySetup.months} months, then the plan price applies. Cancel at any time.`
+                  ? `A one-time ${GHS(anySetup.fee)} setup fee is added to your first payment. After that it's just the plan price. Cancel at any time.`
                   : hasNoSetupFee(billing)
                     ? "There's no setup fee and you can cancel at any time."
                     : "You can cancel at any time."}
               </p>
+              {(billing?.newStudioDiscountPercent ?? 0) > 0 && (
+                <p className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full bg-primary/15 px-4 py-2 text-sm font-semibold">
+                  <Gift className="h-4 w-4 text-primary" aria-hidden />
+                  Welcome offer: {billing?.newStudioDiscountPercent}% off your plan for your first {billing?.newStudioDiscountMonths} months
+                </p>
+              )}
             </div>
             <div className="mt-6 inline-flex rounded-full border border-border bg-card p-1">
               {(["MONTHLY", "YEARLY"] as const).map((c) => (
@@ -61,7 +127,7 @@ export const PricingSection = () => {
             </div>
           </div>
 
-          <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {PLANS.map((plan) => (
               <div
                 key={plan.id}
@@ -77,7 +143,10 @@ export const PricingSection = () => {
                     Adds the online shop
                   </span>
                 )}
-                <h3 className="text-xl font-semibold">{plan.name}</h3>
+                <p className="text-xs font-medium text-muted-foreground">
+                  {plan.product === "storefront" ? "Zuri Stores · shop only" : "Zuri Studios · booking"}
+                </p>
+                <h3 className="mt-1 text-xl font-semibold">{plan.name}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{plan.blurb}</p>
                 <div className="mt-5 flex items-end gap-1">
                   <span className="font-serif text-4xl font-semibold">
@@ -93,7 +162,7 @@ export const PricingSection = () => {
                     <p className="mt-3 rounded-md bg-accent/60 px-3 py-2 text-sm">
                       Starts with a{" "}
                       <span className="font-semibold tabular-nums">{GHS(setup.fee)}</span>{" "}
-                      setup fee that covers your first {setup.months} months.
+                      one-time setup fee on your first payment. Renewals are the plan price alone.
                     </p>
                   ) : null;
                 })()}
@@ -144,7 +213,7 @@ export const FaqSection = () => {
     <>
       {/* ---------------------------------------------------------------- FAQ */}
       <section className="py-20 md:py-28">
-        <div className="container mx-auto max-w-3xl px-4">
+        <div className="container mx-auto max-w-5xl px-4">
           <div>
             <h2 className="mb-10 text-center font-serif text-3xl font-semibold md:text-4xl">
               Frequently asked questions
@@ -171,54 +240,17 @@ export const FaqSection = () => {
   );
 };
 
-export const FinalCtaSection = () => {
-  return (
-    <>
-      {/* ---------------------------------------------------------- Final CTA */}
-      <section className="px-4 pb-24 pt-4">
-        <div className="container relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-primary/20 bg-gradient-to-br from-accent/60 via-background to-primary/10 p-10 text-center md:p-16">
-          <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-            <div className="animate-float-slow absolute -left-10 -top-10 h-52 w-52 rounded-full bg-primary/15 blur-3xl" />
-            <div className="animate-float-slow absolute -bottom-12 -right-8 h-56 w-56 rounded-full bg-primary/10 blur-3xl [animation-delay:2s]" />
-          </div>
-          <div>
-            <h2 className="mx-auto max-w-2xl font-serif text-3xl font-semibold leading-tight md:text-5xl">
-              Ready to take bookings online?
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-              Set up your studio now, or message us first if you'd like a hand.
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button size="lg" className="group w-full sm:w-auto" asChild>
-                <Link to="/onboarding">
-                  Set up your studio
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" className="w-full sm:w-auto" asChild>
-                <a href={studioUrl(PLATFORM.demoSlug)} target="_blank" rel="noreferrer">
-                  See a real studio's page
-                </a>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </>
-  );
-};
-
 export const FooterSection = () => {
   return (
     <>
       {/* ------------------------------------------------------------- Footer */}
-      <footer className="border-t border-border bg-card">
+      <footer className="border-t border-border bg-foreground text-background [&_.text-foreground]:text-background [&_.text-muted-foreground]:text-background/70 dark:bg-card dark:text-foreground dark:[&_.text-foreground]:text-foreground dark:[&_.text-muted-foreground]:text-muted-foreground [&_.border-border]:border-background/15 dark:[&_.border-border]:border-border">
         <div className="container mx-auto px-4 py-14">
           <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
             <div className="col-span-2 md:col-span-2">
               <BrandLogo stacked />
               <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-                Bookings, payments and a website for every kind of beauty business in Ghana.
+                Bookings, shops, payments and a website for every kind of business in Ghana.
               </p>
             </div>
             <FooterCol
@@ -233,7 +265,7 @@ export const FooterSection = () => {
               title="Studios"
               links={[
                 { label: "Studio login", to: "/studio-login" },
-                { label: "Set up your studio", to: "/onboarding" },
+                { label: "Set up your website", to: "/onboarding" },
               ]}
             />
             <FooterCol
@@ -241,13 +273,14 @@ export const FooterSection = () => {
               links={[
                 { label: "Privacy", to: "/privacy" },
                 { label: "Terms", to: "/terms" },
+                { label: "Refunds", to: "/refunds" },
               ]}
             />
           </div>
 
           <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
             <p className="text-xs text-muted-foreground">
-              © {new Date().getFullYear()} Zuri Studios. All rights reserved.
+              © {new Date().getFullYear()} Zuri. All rights reserved.
             </p>
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               <a

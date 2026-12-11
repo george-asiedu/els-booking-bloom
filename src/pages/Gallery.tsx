@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
+import { LoadMore } from "@/components/LoadMore";
+import { useCursorPages } from "@/hooks/useCursorPages";
+import { useSeo } from "@/lib/seo";
+import { useStudio } from "@/hooks/useStudio";
 import { Link } from "react-router-dom";
-import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Play, ImageIcon, Loader2 } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -29,7 +33,7 @@ const Gallery = () => {
   const [activeCat, setActiveCat] = useState("all");
   const [lightbox, setLightbox] = useState<number | null>(null);
 
-  const galleryQuery = useInfiniteQuery({
+  const galleryQuery = useCursorPages({
     queryKey: ["public-gallery", "cursor-pages"],
     queryFn: ({ pageParam }) => galleryApi.listActivePage(pageParam),
     initialPageParam: undefined as string | undefined,
@@ -81,6 +85,12 @@ const Gallery = () => {
   }));
 
   const heroImg = items[0]?.src ?? null;
+  const { name: studioName } = useStudio();
+  useSeo({
+    title: `Gallery · ${studioName}`,
+    description: `Photos and videos of work by ${studioName}. See the styles and results, then book online.`,
+    image: heroImg?.startsWith("http") ? heroImg : null,
+  });
   const noContent = !isLoading && pages !== undefined && items.length === 0;
 
   return (
@@ -148,7 +158,7 @@ const Gallery = () => {
                       aria-label={`View ${item.alt}`}
                     >
                       {item.type === "video" && item.external ? (
-                        <span className="flex aspect-video w-full flex-col items-center justify-center gap-2 bg-foreground/5 text-primary">
+                        <span className="flex aspect-video w-full flex-col items-center justify-center gap-2 bg-band/5 text-primary">
                           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-background/85 text-foreground"><Play className="h-5 w-5 translate-x-0.5" /></span>
                           <span className="text-xs font-medium">Watch video</span>
                         </span>
@@ -177,7 +187,7 @@ const Gallery = () => {
                         />
                       )}
                       <span className="absolute inset-0 flex items-end bg-gradient-to-t from-foreground/70 via-transparent to-transparent p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                        <span className="text-sm font-medium text-background">
+                        <span className="text-sm font-medium text-band-foreground">
                           View →
                         </span>
                       </span>
@@ -185,13 +195,7 @@ const Gallery = () => {
                   </Reveal>
                 ))}
               </div>
-              {galleryQuery.hasNextPage && (
-                <div className="mt-10 text-center">
-                  <Button variant="outline" onClick={() => galleryQuery.fetchNextPage()} disabled={galleryQuery.isFetchingNextPage}>
-                    {galleryQuery.isFetchingNextPage ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Loading…</> : "Load more work"}
-                  </Button>
-                </div>
-              )}
+              <LoadMore query={galleryQuery} />
             </>
           )}
         </div>

@@ -1,21 +1,25 @@
+import { InviteBusinessCard } from "@/components/admin/InviteBusinessCard";
 import { useState } from "react";
 import { PROCESSING, useProcessing } from "@/components/ProcessingOverlay";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import PaystackPop from "@paystack/inline-js";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { openPaystackCheckout, type CheckoutResult } from "@/lib/paystackCheckout";
 import { Loader2, CreditCard, Check, Crown } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { studioBillingApi, type RenewalReceiptDTO } from "@/lib/api";
 import { RenewalSuccessDialog } from "@/components/admin/RenewalSuccessDialog";
-import { PLANS, planPrice } from "@/config/platform";
+import { celebrate } from "@/lib/confetti";
+import { PLANS, planPrice, productOf, planLabel } from "@/config/platform";
 import { useToast } from "@/hooks/use-toast";
 import { formatGHS } from "@/lib/currency";
 
 const GHS = formatGHS;
 
 const AdminBilling = () => {
+  const [promoCode, setPromoCode] = useState("");
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const processing = useProcessing();
@@ -30,119 +34,115 @@ const AdminBilling = () => {
 
   const revShare = billing?.billingMode === "REVENUE_SHARE";
 
-  const changeTo = async (plan: "STANDARD" | "PREMIUM") => {
+  const errorText = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
+
+  /**
+   * Every studio-to-platform payment on this page has the same shape: start a
+   * charge on the server, pay it in Paystack's popup, then apply it. This runs
+   * that sequence with the busy state, the overlay and the error messages.
+   */
+  const runCharge = async (opts: {
+    start: () => Promise<{ reference: string; accessCode: string }>;
+    startError: string;
+    applying: { title: string; message: string };
+    apply: (reference: string) => Promise<void>;
+    applyError: string;
+  }) => {
+    setBusy(true);
+    processing.show(PROCESSING.preparing);
+    let charge: { reference: string; accessCode: string };
+    try {
+      charge = await opts.start();
+    } catch (error) {
+      processing.hide();
+      setBusy(false);
+      toast({ variant: "destructive", title: opts.startError, description: errorText(error, "Please try again.") });
+      return;
+    }
+    processing.hide();
+
+    let result: CheckoutResult;
+    try {
+      result = await openPaystackCheckout(charge.accessCode);
+    } catch (error) {
+      setBusy(false);
+      toast({ variant: "destructive", title: "Payment failed", description: errorText(error, "Please try again.") });
+      return;
+    }
+    if (result === "cancelled") {
+      setBusy(false);
+      return;
+    }
+
+    try {
+      processing.show(opts.applying);
+      await opts.apply(charge.reference);
+    } catch (error) {
+      toast({ variant: "destructive", title: opts.applyError, description: errorText(error, "Please contact support.") });
+    } finally {
+      processing.hide();
+      setBusy(false);
+    }
+  };
+
+  const applyingPlan = {
+    title: "Updating your plan",
+    message: "Your payment went through. We're applying it to your plan now.",
+  };
+
+  const changeTo = async (plan: "STANDARD" | "PREMIUM" | "STOREFRONT") => {
     if (billing && !revShare && billing.plan === plan && billing.cadence === cadence) {
       toast({ title: "You're already on this plan." });
       return;
     }
-    setBusy(true);
-    processing.show(PROCESSING.preparing);
-    try {
-      const { reference, accessCode } = await studioBillingApi.startChange({
-        plan,
-        cadence,
-      });
-      processing.hide();
-      const popup = new PaystackPop();
-      popup.resumeTransaction(accessCode, {
-        onSuccess: async () => {
-          try {
-            processing.show({
-              title: "Updating your plan",
-              message: "Your payment went through. We're applying it to your plan now.",
-            });
-            await studioBillingApi.applyChange({ reference, plan, cadence });
-            queryClient.invalidateQueries({ queryKey: ["studio-billing"] });
-            queryClient.invalidateQueries({ queryKey: ["studio-config"] });
-            toast({
-              title: "Plan updated",
-              description: `You're now on ${plan === "PREMIUM" ? "Premium" : "Standard"}.`,
-            });
-          } catch (err) {
-            toast({
-              variant: "destructive",
-              title: "Payment received, but the switch didn't apply",
-              description: err instanceof Error ? err.message : "Please contact support.",
-            });
-          } finally {
-            processing.hide();
-            setBusy(false);
-          }
-        },
-        onCancel: () => setBusy(false),
-        onError: (e: { message?: string }) => {
-          setBusy(false);
-          toast({ variant: "destructive", title: "Payment failed", description: e?.message });
-        },
-      });
-    } catch (error) {
-      processing.hide();
-      setBusy(false);
-      toast({
-        variant: "destructive",
-        title: "Couldn't start the change",
-        description: error instanceof Error ? error.message : "Please try again.",
-      });
-    }
+    await runCharge({
+      start: () => studioBillingApi.startChange({ plan, cadence, promoCode: promoCode.trim() || undefined }),
+      startError: "Couldn't start the change",
+      applying: applyingPlan,
+      applyError: "Payment received, but the switch didn't apply",
+      apply: async (reference) => {
+        await studioBillingApi.applyChange({ reference, plan, cadence });
+        queryClient.invalidateQueries({ queryKey: ["studio-billing"] });
+        queryClient.invalidateQueries({ queryKey: ["studio-config"] });
+        celebrate();
+        toast({ title: "Plan updated", description: `You're now on ${planLabel(plan)}.` });
+      },
+    });
   };
 
-  const renew = async () => {
-    setBusy(true);
-    processing.show(PROCESSING.preparing);
-    try {
-      const { reference, accessCode } = await studioBillingApi.startRenewal();
-      processing.hide();
-      const popup = new PaystackPop();
-      popup.resumeTransaction(accessCode, {
-        onSuccess: async () => {
-          try {
-            processing.show({
-              title: "Updating your plan",
-              message: "Your payment went through. We're applying it to your plan now.",
-            });
-            const wasLapsed = Boolean(billing?.lapsed);
-            const updated = await studioBillingApi.applyRenewal({ reference });
-            queryClient.invalidateQueries({ queryKey: ["studio-billing"] });
-            queryClient.invalidateQueries({ queryKey: ["studio-config"] });
-            if (updated.renewal) {
-              setRenewed({
-                receipt: updated.renewal,
-                // The server knows when it applied the payment itself; if the
-                // webhook got there first, go by what this page showed.
-                wasLapsed: updated.renewal.wasLapsed ?? wasLapsed,
-              });
-            } else {
-              toast({
-                title: "Renewed",
-                description: "Your plan has been extended for another period.",
-              });
-            }
-          } catch (err) {
-            toast({
-              variant: "destructive",
-              title: "Payment received, but the renewal didn't apply",
-              description: err instanceof Error ? err.message : "Please contact support.",
-            });
-          } finally {
-            processing.hide();
-            setBusy(false);
-          }
-        },
-        onCancel: () => setBusy(false),
-        onError: (e: { message?: string }) => {
-          setBusy(false);
-          toast({ variant: "destructive", title: "Payment failed", description: e?.message });
-        },
-      });
-    } catch (error) {
-      processing.hide();
-      setBusy(false);
-      toast({
-        variant: "destructive",
-        title: "Couldn't start the renewal",
-        description: error instanceof Error ? error.message : "Please try again.",
-      });
-    }
+  // Settle the extras now (feature fees, storage, training) without renewing.
+  const payExtras = () =>
+    runCharge({
+      start: () => studioBillingApi.startExtrasPayment(),
+      startError: "Couldn't start the payment",
+      applying: { title: "Recording your payment", message: "Your payment went through. We're applying it now." },
+      applyError: "Payment received, but it didn't apply",
+      apply: async (reference) => {
+        await studioBillingApi.applyExtrasPayment({ reference });
+        queryClient.invalidateQueries({ queryKey: ["studio-billing"] });
+        toast({ title: "Paid", description: "Your extra charges are settled." });
+      },
+    });
+
+  const renew = () => {
+    // What this page showed before paying, in case the webhook applies it first.
+    const wasLapsed = Boolean(billing?.lapsed);
+    return runCharge({
+      start: () => studioBillingApi.startRenewal(promoCode.trim() || undefined),
+      startError: "Couldn't start the renewal",
+      applying: applyingPlan,
+      applyError: "Payment received, but the renewal didn't apply",
+      apply: async (reference) => {
+        const updated = await studioBillingApi.applyRenewal({ reference });
+        queryClient.invalidateQueries({ queryKey: ["studio-billing"] });
+        queryClient.invalidateQueries({ queryKey: ["studio-config"] });
+        if (updated.renewal) {
+          setRenewed({ receipt: updated.renewal, wasLapsed: updated.renewal.wasLapsed ?? wasLapsed });
+        } else {
+          toast({ title: "Renewed", description: "Your plan has been extended for another period." });
+        }
+      },
+    });
   };
 
   return (
@@ -165,13 +165,35 @@ const AdminBilling = () => {
           </div>
         ) : (
           <>
+            {!!billing.extras?.items.length && (
+              <Card>
+                <CardContent className="py-4 text-sm">
+                  <p className="font-medium">{revShare ? "Extra charges" : "Added to your next renewal"}</p>
+                  <ul className="mt-1 space-y-0.5">
+                    {billing.extras.items.map((x) => (
+                      <li key={x.id} className="flex justify-between gap-4">
+                        <span className="text-muted-foreground">{x.description}</span>
+                        <span className="tabular-nums">{GHS(x.amount)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1 flex justify-between gap-4 border-t border-border pt-1 font-medium">
+                    <span>Extras total</span>
+                    <span className="tabular-nums">{GHS(billing.extras.total)}</span>
+                  </p>
+                  <Button size="sm" variant={revShare ? "default" : "outline"} className="mt-2" disabled={busy} onClick={payExtras}>
+                    Pay {GHS(billing.extras.total)} now
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
             {revShare ? (
           <Card>
             <CardContent className="space-y-3 py-6">
               <div className="flex items-center gap-2">
                 <span className="font-semibold">Current plan</span>
                 <Badge variant={billing.plan === "PREMIUM" ? "default" : "secondary"}>
-                  {billing.plan === "PREMIUM" ? "Premium" : "Standard"}
+                  {planLabel(billing.plan)}
                 </Badge>
                 <Badge variant="outline">Pay as you earn</Badge>
               </div>
@@ -193,7 +215,7 @@ const AdminBilling = () => {
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">Current plan</span>
                     <Badge variant={billing.plan === "PREMIUM" ? "default" : "secondary"}>
-                      {billing.plan === "PREMIUM" ? "Premium" : "Standard"}
+                      {planLabel(billing.plan)}
                     </Badge>
                     <Badge variant="outline">
                       {billing.cadence === "YEARLY" ? "Yearly" : "Monthly"}
@@ -210,6 +232,13 @@ const AdminBilling = () => {
                       : "No active period — renew to activate."}
                   </p>
                 </div>
+                {billing.suspended && (billing.reactivationFee ?? 0) > 0 && (
+                  <p className="basis-full rounded-lg bg-destructive/10 p-3 text-sm">
+                    Your account is suspended. Bringing it back costs your plan price plus a{" "}
+                    <span className="font-semibold">{formatGHS(billing.reactivationFee ?? 0)} reactivation fee</span>,
+                    paid together in one renewal.
+                  </p>
+                )}
                 <Button
                   variant={billing.lapsed ? "default" : "outline"}
                   disabled={busy}
@@ -238,8 +267,28 @@ const AdminBilling = () => {
               </div>
             </div>
 
+            {(billing.discountPercent ?? 0) > 0 && (
+              <p className="rounded-lg bg-primary/10 p-3 text-center text-sm">
+                Your welcome discount: {billing.discountPercent}% off your plan
+                {billing.discountEndsAt ? ` until ${new Date(billing.discountEndsAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : ""}. Prices below include it.
+              </p>
+            )}
+            <div className="mx-auto flex max-w-sm items-center gap-2">
+              <Input
+                value={promoCode}
+                onChange={(e) => setPromoCode(e.target.value)}
+                placeholder="Promo code (optional)"
+                aria-label="Promo code"
+                className="uppercase placeholder:normal-case"
+              />
+            </div>
+            <p className="-mt-2 text-center text-xs text-muted-foreground">
+              A promo code applies to your next payment, a renewal or a plan change. It doesn't add to your own discount; the bigger one is used.
+            </p>
             <div className="grid gap-4 sm:grid-cols-2">
-              {PLANS.map((p) => {
+              {/* Only plans from this account's product: a storefront sees
+                  Storefront, a studio sees Standard and Premium. */}
+              {PLANS.filter((p) => p.product === productOf(billing.plan)).map((p) => {
                 const current = !revShare && billing.plan === p.id && billing.cadence === cadence;
                 return (
                   <Card key={p.id} className={p.featured ? "border-primary" : ""}>
@@ -251,7 +300,7 @@ const AdminBilling = () => {
                     </CardHeader>
                     <CardContent>
                       <div className="font-serif text-3xl font-bold">
-                        {GHS(planPrice(p, cadence))}
+                        {GHS(billing.yourPrices?.[p.id]?.[cadence] ?? planPrice(p, cadence))}
                         <span className="text-sm font-normal text-muted-foreground">
                           /{cadence === "MONTHLY" ? "mo" : "yr"}
                         </span>
@@ -293,6 +342,7 @@ const AdminBilling = () => {
             </p>
           </>
         )}
+        <InviteBusinessCard />
       </div>
       <RenewalSuccessDialog
         receipt={renewed?.receipt ?? null}
