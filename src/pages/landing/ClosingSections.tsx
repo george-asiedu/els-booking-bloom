@@ -248,7 +248,9 @@ export const FooterSection = () => {
         <div className="container mx-auto px-4 py-14">
           <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
             <div className="col-span-2 md:col-span-2">
-              <BrandLogo stacked />
+              <Link to="/" aria-label="Zuri home" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+                <BrandLogo stacked />
+              </Link>
               <p className="mt-4 max-w-xs text-sm text-muted-foreground">
                 Bookings, shops, payments and a website for every kind of business in Ghana.
               </p>
