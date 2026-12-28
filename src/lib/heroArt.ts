@@ -16,7 +16,8 @@ const shopIds = new Set<string>(SHOP_CATEGORIES.map((c) => c.id));
 
 export const shopHeroArt = (category: string | null | undefined): string => {
   const id: ShopCategoryId = category && shopIds.has(category) ? (category as ShopCategoryId) : "other";
-  return `/hero/shop-${id}.jpg`;
+  // No farm photograph is used anywhere: a farm shop gets the fresh-produce photo.
+  return `/hero/shop-${id === "farm" ? "food" : id}.jpg`;
 };
 
 export const studioHeroArt = (type: string | null | undefined): string =>

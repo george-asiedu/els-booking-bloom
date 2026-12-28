@@ -18,15 +18,12 @@ import { Reveal } from "@/components/Reveal";
 import { SwipeRow } from "@/components/SwipeRow";
 import { PLATFORM, studioUrl } from "@/config/platform";
 import { cn } from "@/lib/utils";
-import { HeroSlides } from "@/components/HeroSlides";
 // Photos: Unsplash (free to use under the Unsplash License).
 import hero from "@/assets/landing/hero-salon.webp";
 import ownerDesk from "@/assets/landing/owner-desk.webp";
 import bookingPhone from "@/assets/landing/booking-phone.webp";
 import paymentsPhone from "@/assets/landing/payments-phone.webp";
-import shopOwner from "@/assets/landing/shop-owner.webp";
 import loyaltyRobe from "@/assets/landing/loyalty-robe.webp";
-import barberAtWork from "@/assets/landing/barber-shave.webp";
 import barberShop from "@/assets/landing/barber-shop.webp";
 import typeNails from "@/assets/landing/type-nails.webp";
 import typeLashes from "@/assets/landing/type-lashes.webp";
@@ -34,7 +31,6 @@ import typeBraids from "@/assets/landing/type-braids.webp";
 import typeSkin from "@/assets/landing/type-skin.webp";
 import typeMakeup from "@/assets/landing/type-makeup.webp";
 import typeBarber from "@/assets/landing/type-barber.webp";
-import typeBoutique from "@/assets/landing/type-boutique.webp";
 import typeMassage from "@/assets/landing/type-massage.webp";
 import typeNaturalHair from "@/assets/landing/type-natural-hair.webp";
 import typePedicure from "@/assets/landing/type-pedicure.webp";
@@ -68,10 +64,17 @@ const Eyebrow = ({ children, light = false }: { children: React.ReactNode; light
 
 /** Full-width photo with the headline over it. */
 export const PhotoHero = () => (
-  <section className="relative isolate flex min-h-[calc(100svh-19rem)] items-end overflow-hidden md:min-h-[calc(100svh-14rem)] md:items-center">
-    <HeroSlides images={[hero, "/hero/shop-farm.jpg", barberShop, "/hero/shop-clothing.jpg", salonOwner]} className="absolute inset-0 -z-20" imgClassName="object-[60%_30%]" />
-    <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/30 md:bg-gradient-to-r md:from-black/80 md:via-black/45 md:to-black/10" />
-    <div className="container mx-auto px-4 pb-10 pt-24 md:pb-10 md:pt-24">
+  // Phones and tablets: exactly the screen's height. Desktop leaves room for the next section's top edge.
+  <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden lg:min-h-[calc(100svh-14rem)] lg:items-center">
+    {/* One photo: a studio owner in her own space, open for customers. */}
+    <img
+      src={salonOwner}
+      alt="A salon owner standing in her studio, ready for customers"
+      fetchPriority="high"
+      className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_35%]"
+    />
+    <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/30 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/45 lg:to-black/10" />
+    <div className="container mx-auto px-4 pb-12 pt-28 md:pb-16 lg:pb-10 lg:pt-24">
       <div className="max-w-xl text-white">
         <div className="hero-rise [animation-delay:100ms]">
           <Eyebrow light>BOOKINGS · SHOPS · PAYMENTS · YOUR OWN WEBSITE</Eyebrow>
@@ -217,7 +220,7 @@ export const DifferenceBand = () => (
         </ul>
       </Reveal>
       <Reveal delay={120}>
-        <img src="/hero/shop-farm.jpg" alt="Farmers harvesting greens in the field" loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover md:aspect-[5/4]" />
+        <img src={barberShop} alt="A studio owner taking a card payment from a customer in her salon" loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover md:aspect-[5/4]" />
       </Reveal>
     </div>
   </section>
@@ -247,13 +250,12 @@ const TYPES = [
   { img: typeHenna, label: "Henna artists" },
   { img: typeTeeth, label: "Teeth whitening" },
   { img: typeSchool, label: "Beauty schools and training" },
-  { img: "/hero/shop-farm.jpg", label: "Farms and fresh produce" },
   { img: "/hero/shop-clothing.jpg", label: "Clothing and fashion shops" },
   { img: "/hero/shop-food.jpg", label: "Food and groceries" },
   { img: "/hero/shop-bakery.jpg", label: "Bakeries and cake makers" },
-  { img: "/hero/shop-electronics.jpg", label: "Electronics and gadgets" },
+  { img: "/hero/shop-phones.jpg", label: "Electronics and gadgets" },
   { img: "/hero/shop-home.jpg", label: "Home and living" },
-  { img: typeBoutique, label: "Beauty supply and shops" },
+  { img: "/hero/shop-beauty.jpg", label: "Beauty products and skincare" },
 ];
 
 /** Kinds of business, as a swipeable row. */
@@ -371,7 +373,7 @@ export const TestimonialsSection = () => {
 /** Closing photo banner. */
 export const PhotoCta = () => (
   <section className="relative isolate overflow-hidden">
-    <img src={salonOwner} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+    <img src={hero} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
     <div className="absolute inset-0 -z-10 bg-black/60" />
     <Reveal className={cn("container mx-auto px-4 py-14 text-white md:py-20")}>
       <Eyebrow light>READY WHEN YOU ARE</Eyebrow>
