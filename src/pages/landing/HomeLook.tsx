@@ -25,6 +25,7 @@ import bookingPhone from "@/assets/landing/booking-phone.webp";
 import paymentsPhone from "@/assets/landing/payments-phone.webp";
 // Photo: Pexels (free to use under the Pexels License).
 import heroOwner from "@/assets/landing/hero-owner.webp";
+import shopOwner from "@/assets/landing/shop-owner.webp";
 import loyaltyRobe from "@/assets/landing/loyalty-robe.webp";
 import barberShop from "@/assets/landing/barber-shop.webp";
 import typeNails from "@/assets/landing/type-nails.webp";
@@ -252,7 +253,7 @@ const TYPES = [
   { img: typeHenna, label: "Henna artists" },
   { img: typeTeeth, label: "Teeth whitening" },
   { img: typeSchool, label: "Beauty schools and training" },
-  { img: "/hero/shop-clothing.jpg", label: "Clothing and fashion shops" },
+  { img: shopOwner, label: "Clothing and fashion shops" },
   { img: "/hero/shop-food.jpg", label: "Food and groceries" },
   { img: "/hero/shop-bakery.jpg", label: "Bakeries and cake makers" },
   { img: "/hero/shop-phones.jpg", label: "Electronics and gadgets" },
