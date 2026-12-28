@@ -112,8 +112,8 @@ export const PLANS: PlanDef[] = [
     product: "studio",
     name: "Standard",
     blurb: "Everything you need to take bookings and get paid.",
-    monthly: 150,
-    yearly: 1500,
+    monthly: 200,
+    yearly: 2000,
     features: STANDARD_FEATURES,
   },
   {
@@ -121,8 +121,8 @@ export const PLANS: PlanDef[] = [
     product: "studio",
     name: "Premium",
     blurb: "Standard, plus an online shop to sell your products.",
-    monthly: 350,
-    yearly: 3500,
+    monthly: 300,
+    yearly: 3000,
     featured: true,
     features: [
       "Everything in Standard",
@@ -140,8 +140,8 @@ export const PLANS: PlanDef[] = [
     product: "storefront",
     name: "Storefront",
     blurb: "An online shop of your own, for anything you sell.",
-    monthly: 200,
-    yearly: 2000,
+    monthly: 250,
+    yearly: 2500,
     features: [
       "Your own shop website and web address",
       "A shop design made for what you sell",
