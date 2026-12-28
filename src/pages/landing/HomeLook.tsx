@@ -23,6 +23,7 @@ import hero from "@/assets/landing/hero-salon.webp";
 import ownerDesk from "@/assets/landing/owner-desk.webp";
 import bookingPhone from "@/assets/landing/booking-phone.webp";
 import paymentsPhone from "@/assets/landing/payments-phone.webp";
+import shopOwner from "@/assets/landing/shop-owner.webp";
 import loyaltyRobe from "@/assets/landing/loyalty-robe.webp";
 import barberShop from "@/assets/landing/barber-shop.webp";
 import typeNails from "@/assets/landing/type-nails.webp";
@@ -66,13 +67,22 @@ const Eyebrow = ({ children, light = false }: { children: React.ReactNode; light
 export const PhotoHero = () => (
   // Phones and tablets: exactly the screen's height. Desktop leaves room for the next section's top edge.
   <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden lg:min-h-[calc(100svh-14rem)] lg:items-center">
-    {/* One photo: a studio owner in her own space, open for customers. */}
-    <img
-      src={salonOwner}
-      alt="A salon owner standing in her studio, ready for customers"
-      fetchPriority="high"
-      className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_35%]"
-    />
+    {/* One still hero, two businesses: a studio owner and a shop owner, each in
+        her own space. Side by side at every width. No carousel. */}
+    <div className="absolute inset-0 -z-20 grid grid-cols-2">
+      <img
+        src={salonOwner}
+        alt="A salon owner standing in her studio, ready for customers"
+        fetchPriority="high"
+        className="h-full w-full object-cover object-[48%_30%]"
+      />
+      <img
+        src={shopOwner}
+        alt="A shop owner laughing among the bags and clothes she sells"
+        fetchPriority="high"
+        className="h-full w-full object-cover object-[62%_30%]"
+      />
+    </div>
     <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/30 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/45 lg:to-black/10" />
     <div className="container mx-auto px-4 pb-12 pt-28 md:pb-16 lg:pb-10 lg:pt-24">
       <div className="max-w-xl text-white">
@@ -166,7 +176,7 @@ const FEATURED = [
 
 /** The main pieces, as photo cards. */
 export const FeaturedCards = () => (
-  <section id="features" className="scroll-mt-24 py-16 md:py-24">
+  <section id="features" className="scroll-mt-24 py-10 md:py-24">
     <div className="container mx-auto px-4">
       <Reveal className="mx-auto mb-10 max-w-xl text-center">
         <Eyebrow>WHAT YOU GET</Eyebrow>
@@ -309,17 +319,17 @@ const STEPS = [
 
 /** Dark band: how setting up works. */
 export const StepsBand = () => (
-  <section id="how" className="scroll-mt-24 bg-band py-16 text-band-foreground md:py-24">
+  <section id="how" className="scroll-mt-24 bg-band py-10 text-band-foreground md:py-24">
     <div className="container mx-auto px-4">
-      <Reveal className="mx-auto mb-10 max-w-xl text-center">
+      <Reveal className="mx-auto mb-6 max-w-xl text-center md:mb-10">
         <Eyebrow light>GETTING STARTED</Eyebrow>
         <h2 className="mt-3 font-serif text-3xl font-semibold md:text-4xl">Set up in about 5 minutes</h2>
         <p className="mt-3 text-band-foreground/70">From sign-up to your first paid booking or order.</p>
       </Reveal>
-      <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {STEPS.map((s, i) => (
           <Reveal as="li" key={s.title} delay={i * 110}>
-            <div className="h-full rounded-2xl bg-background p-6 text-foreground transition-transform duration-300 hover:-translate-y-1">
+            <div className="h-full rounded-2xl bg-background p-4 text-foreground transition-transform duration-300 hover:-translate-y-1 md:p-6">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span>
               <p className="mt-4 font-semibold">{s.title}</p>
               <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
@@ -342,7 +352,7 @@ export const TestimonialsSection = () => {
   const shown = real.slice(0, 3);
   if (shown.length === 0) return null;
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-10 md:py-24">
       <div className="container mx-auto px-4">
         <Reveal className="mx-auto mb-10 max-w-xl text-center">
           <Eyebrow>TESTIMONIALS</Eyebrow>
