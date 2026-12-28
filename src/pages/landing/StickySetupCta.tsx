@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 /**
  * "Set up your website" pinned to the bottom of the screen once the visitor
  * scrolls past the top of the page (the hero has its own button), like the
- * Book button on a studio's website.
+ * Book button on a studio's website. Phones and tablets only: on a laptop the
+ * header already has the button, and the bar covered the back-to-top button.
  */
 export const StickySetupCta = () => {
   const [shown, setShown] = useState(false);
@@ -21,7 +22,7 @@ export const StickySetupCta = () => {
     <div
       aria-hidden={!shown}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur transition-transform duration-300",
+        "fixed inset-x-0 bottom-0 z-40 lg:hidden border-t border-border bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur transition-transform duration-300",
         shown ? "translate-y-0" : "pointer-events-none translate-y-full",
       )}
     >

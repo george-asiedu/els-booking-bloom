@@ -21,7 +21,7 @@ export const SITE_DEFAULTS = {
   // For calls (digits with country code), shown as 0544 738 983.
   phone: "233544738983",
   // A live studio to showcase from the landing page.
-  demoSlug: "els",
+  demoSlug: "zuri-salon",
 };
 
 /**

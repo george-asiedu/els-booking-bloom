@@ -65,8 +65,8 @@ const Eyebrow = ({ children, light = false }: { children: React.ReactNode; light
 
 /** Full-width photo with the headline over it. */
 export const PhotoHero = () => (
-  // Phones and tablets: exactly the screen's height. Desktop leaves room for the next section's top edge.
-  <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden lg:min-h-[calc(100svh-14rem)] lg:items-center">
+  // Every screen size: the hero is the screen's full height.
+  <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden lg:items-center">
     {/* One still photo, no carousel: a happy owner in her salon, beauty products
         on the shelves behind her (the studio and the shop in one picture). */}
     <img
