@@ -21,7 +21,7 @@ export const SITE_DEFAULTS = {
   // For calls (digits with country code), shown as 0544 738 983.
   phone: "233544738983",
   // A live studio to showcase from the landing page.
-  demoSlug: "els",
+  demoSlug: "zuri-salon",
 };
 
 /**
@@ -29,13 +29,17 @@ export const SITE_DEFAULTS = {
  * it here and every legal page follows.
  */
 export const LEGAL = {
-  updated: "27 November 2026",
-  operator: "Zuri Studios, operated by George Kobina Asiedu Amoah trading as Zuri",
+  updated: "28 December 2026",
+  // The registered company, and the products it runs.
+  company: "Zuri Infinity Digital Services",
+  registrationNumber: "BN796401226",
+  operator:
+    "Zuri Infinity Digital Services (Business Registration No. BN796401226), the registered company behind Zuri Studios and Zuri Stores",
   address: "Kasoa, Ofaakor, Central Region, Ghana",
   phoneDisplay: "0544 738 983",
   whatsappDisplay: "0203 631 199",
   // The Data Protection Commission registration number. Leave empty until
-  // Zuri is registered; the Privacy Policy only mentions it once it is set.
+  // Zuri has one; the Privacy Policy only mentions it once it is set.
   dpcRegistrationNumber: "",
 };
 
@@ -108,8 +112,8 @@ export const PLANS: PlanDef[] = [
     product: "studio",
     name: "Standard",
     blurb: "Everything you need to take bookings and get paid.",
-    monthly: 150,
-    yearly: 1500,
+    monthly: 200,
+    yearly: 2000,
     features: STANDARD_FEATURES,
   },
   {
@@ -117,8 +121,8 @@ export const PLANS: PlanDef[] = [
     product: "studio",
     name: "Premium",
     blurb: "Standard, plus an online shop to sell your products.",
-    monthly: 350,
-    yearly: 3500,
+    monthly: 300,
+    yearly: 3000,
     featured: true,
     features: [
       "Everything in Standard",
@@ -136,8 +140,8 @@ export const PLANS: PlanDef[] = [
     product: "storefront",
     name: "Storefront",
     blurb: "An online shop of your own, for anything you sell.",
-    monthly: 200,
-    yearly: 2000,
+    monthly: 250,
+    yearly: 2500,
     features: [
       "Your own shop website and web address",
       "A shop design made for what you sell",

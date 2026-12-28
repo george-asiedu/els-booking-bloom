@@ -1,6 +1,7 @@
 // The platform's own marketing page (the apex domain), in the
 // studio-homepage-look layout. Each section lives in src/pages/landing/ and
 // owns whatever state it needs.
+import type { ReactNode } from "react";
 import { NavSection } from "./landing/LandingNav";
 import { useHideSplashWhen } from "@/lib/splash";
 import { BackToTop } from "@/components/BackToTop";
@@ -22,6 +23,8 @@ import {
   TestimonialsSection,
 } from "./landing/HomeLook";
 
+const MoreOnWider = ({ children }: { children: ReactNode }) => <div className="hidden md:block">{children}</div>;
+
 const PlatformLanding = () => {
   // Everything above the fold is static, so the page is ready once it renders.
   useHideSplashWhen(true);
@@ -30,18 +33,21 @@ const PlatformLanding = () => {
       <NavSection />
       <PhotoHero />
       <WhyRow />
-      <ApproachSplit />
+      {/* On phones the page keeps what a visitor needs to decide: what it is, what
+          they get, how it starts, the price and the answers. The longer
+          storytelling sections show from tablet width up. */}
+      <MoreOnWider><ApproachSplit /></MoreOnWider>
       <FeaturedCards />
-      <DifferenceBand />
-      <TypesCarousel />
-      <StorefrontsSection />
+      <MoreOnWider><DifferenceBand /></MoreOnWider>
+      <MoreOnWider><TypesCarousel /></MoreOnWider>
+      <MoreOnWider><StorefrontsSection /></MoreOnWider>
       <MarketplaceSection />
       <PlatformMetricsSection />
       <StepsBand />
-      <LoyaltyReviewsSection />
+      <MoreOnWider><LoyaltyReviewsSection /></MoreOnWider>
       <TestimonialsSection />
       <PricingSection />
-      <TrainingSection />
+      <MoreOnWider><TrainingSection /></MoreOnWider>
       <FaqSection />
       <PhotoCta />
       <FooterSection />

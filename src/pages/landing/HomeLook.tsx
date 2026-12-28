@@ -18,15 +18,14 @@ import { Reveal } from "@/components/Reveal";
 import { SwipeRow } from "@/components/SwipeRow";
 import { PLATFORM, studioUrl } from "@/config/platform";
 import { cn } from "@/lib/utils";
-import { HeroSlides } from "@/components/HeroSlides";
 // Photos: Unsplash (free to use under the Unsplash License).
 import hero from "@/assets/landing/hero-salon.webp";
 import ownerDesk from "@/assets/landing/owner-desk.webp";
 import bookingPhone from "@/assets/landing/booking-phone.webp";
 import paymentsPhone from "@/assets/landing/payments-phone.webp";
-import shopOwner from "@/assets/landing/shop-owner.webp";
+// Photo: Pexels (free to use under the Pexels License).
+import heroOwner from "@/assets/landing/hero-owner.webp";
 import loyaltyRobe from "@/assets/landing/loyalty-robe.webp";
-import barberAtWork from "@/assets/landing/barber-shave.webp";
 import barberShop from "@/assets/landing/barber-shop.webp";
 import typeNails from "@/assets/landing/type-nails.webp";
 import typeLashes from "@/assets/landing/type-lashes.webp";
@@ -34,7 +33,6 @@ import typeBraids from "@/assets/landing/type-braids.webp";
 import typeSkin from "@/assets/landing/type-skin.webp";
 import typeMakeup from "@/assets/landing/type-makeup.webp";
 import typeBarber from "@/assets/landing/type-barber.webp";
-import typeBoutique from "@/assets/landing/type-boutique.webp";
 import typeMassage from "@/assets/landing/type-massage.webp";
 import typeNaturalHair from "@/assets/landing/type-natural-hair.webp";
 import typePedicure from "@/assets/landing/type-pedicure.webp";
@@ -52,7 +50,6 @@ import typeSalon from "@/assets/landing/type-salon.webp";
 import typeTeeth from "@/assets/landing/type-teeth.webp";
 import typeScalp from "@/assets/landing/type-scalp.webp";
 import typeLocs from "@/assets/landing/type-locs.webp";
-import salonOwner from "@/assets/landing/salon-owner.webp";
 
 // The Zuri landing page in the studio-homepage-look layout: photo hero, a
 // row of reasons, an image-and-text block, featured cards, a dark band with
@@ -68,10 +65,18 @@ const Eyebrow = ({ children, light = false }: { children: React.ReactNode; light
 
 /** Full-width photo with the headline over it. */
 export const PhotoHero = () => (
-  <section className="relative isolate flex min-h-[calc(100svh-19rem)] items-end overflow-hidden md:min-h-[calc(100svh-14rem)] md:items-center">
-    <HeroSlides images={[hero, "/hero/shop-farm.jpg", barberShop, "/hero/shop-clothing.jpg", salonOwner]} className="absolute inset-0 -z-20" imgClassName="object-[60%_30%]" />
-    <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/30 md:bg-gradient-to-r md:from-black/80 md:via-black/45 md:to-black/10" />
-    <div className="container mx-auto px-4 pb-10 pt-24 md:pb-10 md:pt-24">
+  // Every screen size: the hero is the screen's full height.
+  <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden lg:items-center">
+    {/* One still photo, no carousel: a happy owner in her salon, beauty products
+        on the shelves behind her (the studio and the shop in one picture). */}
+    <img
+      src={heroOwner}
+      alt="A smiling salon owner beside the shelves of beauty products she sells"
+      fetchPriority="high"
+      className="absolute inset-0 -z-20 h-full w-full object-cover object-[80%_30%] lg:object-[70%_30%]"
+    />
+    <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/30 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/45 lg:to-black/10" />
+    <div className="container mx-auto px-4 pb-12 pt-28 md:pb-16 lg:pb-10 lg:pt-24">
       <div className="max-w-xl text-white">
         <div className="hero-rise [animation-delay:100ms]">
           <Eyebrow light>BOOKINGS · SHOPS · PAYMENTS · YOUR OWN WEBSITE</Eyebrow>
@@ -163,7 +168,7 @@ const FEATURED = [
 
 /** The main pieces, as photo cards. */
 export const FeaturedCards = () => (
-  <section id="features" className="scroll-mt-24 py-16 md:py-24">
+  <section id="features" className="scroll-mt-24 py-10 md:py-24">
     <div className="container mx-auto px-4">
       <Reveal className="mx-auto mb-10 max-w-xl text-center">
         <Eyebrow>WHAT YOU GET</Eyebrow>
@@ -217,7 +222,7 @@ export const DifferenceBand = () => (
         </ul>
       </Reveal>
       <Reveal delay={120}>
-        <img src="/hero/shop-farm.jpg" alt="Farmers harvesting greens in the field" loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover md:aspect-[5/4]" />
+        <img src={barberShop} alt="A studio owner taking a card payment from a customer in her salon" loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover md:aspect-[5/4]" />
       </Reveal>
     </div>
   </section>
@@ -247,13 +252,12 @@ const TYPES = [
   { img: typeHenna, label: "Henna artists" },
   { img: typeTeeth, label: "Teeth whitening" },
   { img: typeSchool, label: "Beauty schools and training" },
-  { img: "/hero/shop-farm.jpg", label: "Farms and fresh produce" },
-  { img: "/hero/shop-clothing.jpg", label: "Clothing and fashion shops" },
+  { img: "/hero/shop-other.jpg", label: "Clothing and fashion shops" },
   { img: "/hero/shop-food.jpg", label: "Food and groceries" },
   { img: "/hero/shop-bakery.jpg", label: "Bakeries and cake makers" },
-  { img: "/hero/shop-electronics.jpg", label: "Electronics and gadgets" },
+  { img: "/hero/shop-phones.jpg", label: "Electronics and gadgets" },
   { img: "/hero/shop-home.jpg", label: "Home and living" },
-  { img: typeBoutique, label: "Beauty supply and shops" },
+  { img: "/hero/shop-beauty.jpg", label: "Beauty products and skincare" },
 ];
 
 /** Kinds of business, as a swipeable row. */
@@ -307,17 +311,17 @@ const STEPS = [
 
 /** Dark band: how setting up works. */
 export const StepsBand = () => (
-  <section id="how" className="scroll-mt-24 bg-band py-16 text-band-foreground md:py-24">
+  <section id="how" className="scroll-mt-24 bg-band py-10 text-band-foreground md:py-24">
     <div className="container mx-auto px-4">
-      <Reveal className="mx-auto mb-10 max-w-xl text-center">
+      <Reveal className="mx-auto mb-6 max-w-xl text-center md:mb-10">
         <Eyebrow light>GETTING STARTED</Eyebrow>
         <h2 className="mt-3 font-serif text-3xl font-semibold md:text-4xl">Set up in about 5 minutes</h2>
         <p className="mt-3 text-band-foreground/70">From sign-up to your first paid booking or order.</p>
       </Reveal>
-      <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {STEPS.map((s, i) => (
           <Reveal as="li" key={s.title} delay={i * 110}>
-            <div className="h-full rounded-2xl bg-background p-6 text-foreground transition-transform duration-300 hover:-translate-y-1">
+            <div className="h-full rounded-2xl bg-background p-4 text-foreground transition-transform duration-300 hover:-translate-y-1 md:p-6">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span>
               <p className="mt-4 font-semibold">{s.title}</p>
               <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
@@ -329,13 +333,6 @@ export const StepsBand = () => (
   </section>
 );
 
-// Shown until real reviews are approved, and labelled as examples on the page.
-const EXAMPLE_TESTIMONIALS = [
-  { id: "a", content: "Clients stopped asking me for prices in my DMs. They see everything and book by themselves.", authorName: "A nail studio owner", rating: 5 },
-  { id: "b", content: "Deposits by Mobile Money cut my no-shows, and the money comes straight to my account.", authorName: "A braiding studio owner", rating: 5 },
-  { id: "c", content: "I set up my site on my phone between clients. It looks like I paid a designer for it.", authorName: "A makeup artist", rating: 5 },
-];
-
 /** What owners say: real approved reviews, submitted from the studio admin. */
 export const TestimonialsSection = () => {
   const { data: real = [] } = useQuery({
@@ -343,10 +340,11 @@ export const TestimonialsSection = () => {
     queryFn: () => platformReviewsApi.listApproved(),
     staleTime: 10 * 60 * 1000,
   });
-  const examples = real.length === 0;
-  const shown = examples ? EXAMPLE_TESTIMONIALS : real.slice(0, 3);
+  // Only real, approved reviews are shown: no invented quotes.
+  const shown = real.slice(0, 3);
+  if (shown.length === 0) return null;
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-10 md:py-24">
       <div className="container mx-auto px-4">
         <Reveal className="mx-auto mb-10 max-w-xl text-center">
           <Eyebrow>TESTIMONIALS</Eyebrow>
@@ -369,9 +367,6 @@ export const TestimonialsSection = () => {
             </Reveal>
           ))}
         </SwipeRow>
-        {examples && (
-          <p className="mt-6 text-center text-xs text-muted-foreground">Examples of how studios use Zuri.</p>
-        )}
       </div>
     </section>
   );
@@ -380,7 +375,7 @@ export const TestimonialsSection = () => {
 /** Closing photo banner. */
 export const PhotoCta = () => (
   <section className="relative isolate overflow-hidden">
-    <img src={salonOwner} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+    <img src={hero} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
     <div className="absolute inset-0 -z-10 bg-black/60" />
     <Reveal className={cn("container mx-auto px-4 py-14 text-white md:py-20")}>
       <Eyebrow light>READY WHEN YOU ARE</Eyebrow>

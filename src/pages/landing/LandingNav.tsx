@@ -87,7 +87,16 @@ export const NavSection = ({ solid = false }: { solid?: boolean }) => {
           )}
         >
           <div className="container mx-auto flex items-center justify-between px-4">
-            <Link to="/" className="animate-fade-in">
+            <Link
+              to="/"
+              aria-label="Zuri home"
+              className="animate-fade-in"
+              onClick={() => {
+                // Already home: the link alone does nothing, so go back to the top.
+                setMenuOpen(false);
+                if (window.location.pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
               <BrandLogo />
             </Link>
             <nav className="hidden items-center gap-7 lg:flex">

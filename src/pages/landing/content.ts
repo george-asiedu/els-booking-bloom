@@ -6,7 +6,6 @@ import nails2 from "@/assets/gallery/nails-2.jpg";
 import lashes1 from "@/assets/gallery/lashes-1.jpg";
 import lashes2 from "@/assets/gallery/lashes-2.jpg";
 import siteEls from "@/assets/landing/site-els.webp";
-import siteZara from "@/assets/landing/site-zara.webp";
 import siteTrendlux from "@/assets/landing/site-trendlux.webp";
 import { formatGHS } from "@/lib/currency";
 
@@ -28,28 +27,18 @@ export const STUDIOS: DemoStudio[] = [
   {
     key: "els",
     site: siteEls,
-    name: "El's Beauty Studio",
-    slug: "els",
+    name: "Zuri Salon",
+    slug: "zuri-salon",
     accent: "341 53% 50%",
     tags: ["Nails", "Lashes", "Braids", "Facials"],
     featured: { name: "Gel Extensions", price: 180, duration: "60 min" },
     gallery: [nails1, lashes1, nails2],
   },
   {
-    key: "zara",
-    site: siteZara,
-    name: "Nailed By Zara",
-    slug: "nailed-by-zara",
-    accent: "286 34% 52%",
-    tags: ["Acrylics", "Gel", "Nail art", "Pedicure"],
-    featured: { name: "Full Set Acrylics", price: 160, duration: "75 min" },
-    gallery: [nails2, nails1, lashes2],
-  },
-  {
     key: "trendlux",
     site: siteTrendlux,
-    name: "TrendLux",
-    slug: "trendlux",
+    name: "Zuri Store",
+    slug: "zuri-store",
     accent: "18 58% 52%",
     tags: ["Clothing", "Watches", "Perfumes", "Accessories"],
     featured: { name: "Outbound Top-Handle Bag", price: 690, duration: "In stock" },
@@ -108,6 +97,22 @@ export const FAQ = [
   {
     q: "Can I cancel or change my plan?",
     a: "Yes. Upgrade, downgrade or switch between monthly and yearly from your dashboard at any time, or cancel.",
+  },
+  {
+    q: "When do I receive the money from my customers?",
+    a: "Customers pay through Paystack by Mobile Money or card, and the money settles to the account you connected, on Paystack's settlement schedule. Zuri does not hold your customers' money.",
+  },
+  {
+    q: "What is Zuri Stores?",
+    a: "Zuri Stores is an online shop on its own, for anyone who sells products: a catalogue, cart, checkout and order tracking, with payments paid to your account. Zuri Studios is the booking version, for businesses that take appointments.",
+  },
+  {
+    q: "How do cancellations and refunds work?",
+    a: "You can stop using Zuri any time, and plans do not renew by themselves. Fees already paid are not refunded, except when Zuri cannot deliver what you paid for. Customers' bookings and orders are refunded by the business they bought from. The full rules are in our Refund Policy.",
+  },
+  {
+    q: "Who is behind Zuri?",
+    a: "Zuri Studios and Zuri Stores are run by Zuri Infinity Digital Services, a company registered in Ghana. You can reach us on the Contact page.",
   },
   {
     q: "Can I use my own domain?",

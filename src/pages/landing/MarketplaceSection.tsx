@@ -50,7 +50,7 @@ export const MarketplaceSection = () => {
   });
 
   return (
-    <section id="marketplace" aria-labelledby="marketplace-heading" className="scroll-mt-24 py-16 md:py-24">
+    <section id="marketplace" aria-labelledby="marketplace-heading" className="scroll-mt-24 py-10 md:py-24">
       <div className="container mx-auto grid items-center gap-10 px-4 lg:grid-cols-[1fr_1.1fr]">
         <Reveal>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">The Zuri marketplace</p>

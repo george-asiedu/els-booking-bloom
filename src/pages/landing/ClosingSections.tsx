@@ -4,7 +4,7 @@ import { Check, Gift, GraduationCap, Mail, Users, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/BrandLogo";
 import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
-import { PLATFORM, PLANS, planPrice, YEARLY_FREE_MONTHS } from "@/config/platform";
+import { PLATFORM, LEGAL, PLANS, planPrice, YEARLY_FREE_MONTHS } from "@/config/platform";
 import { cn } from "@/lib/utils";
 import { GHS, FAQ, isWhatsapp, contactHref } from "./content";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -80,7 +80,7 @@ export const PricingSection = () => {
   return (
     <>
       {/* ------------------------------------------------------------ Pricing */}
-      <section id="pricing" className="bg-secondary py-20 md:py-28">
+      <section id="pricing" className="bg-secondary py-12 md:py-28">
         <div className="container mx-auto px-4">
           <div className="mx-auto mb-10 max-w-2xl text-center">
             <div>
@@ -132,7 +132,7 @@ export const PricingSection = () => {
               <div
                 key={plan.id}
                 className={cn(
-                  "relative flex flex-col rounded-xl border bg-card p-8",
+                  "relative flex flex-col rounded-xl border bg-card p-6 md:p-8",
                   plan.featured
                     ? "border-primary shadow-lg ring-1 ring-primary/20"
                     : "border-border",
@@ -212,7 +212,7 @@ export const FaqSection = () => {
   return (
     <>
       {/* ---------------------------------------------------------------- FAQ */}
-      <section className="py-20 md:py-28">
+      <section className="py-12 md:py-28">
         <div className="container mx-auto max-w-5xl px-4">
           <div>
             <h2 className="mb-10 text-center font-serif text-3xl font-semibold md:text-4xl">
@@ -245,12 +245,19 @@ export const FooterSection = () => {
     <>
       {/* ------------------------------------------------------------- Footer */}
       <footer className="border-t border-border bg-foreground text-background [&_.text-foreground]:text-background [&_.text-muted-foreground]:text-background/70 dark:bg-card dark:text-foreground dark:[&_.text-foreground]:text-foreground dark:[&_.text-muted-foreground]:text-muted-foreground [&_.border-border]:border-background/15 dark:[&_.border-border]:border-border">
-        <div className="container mx-auto px-4 py-14">
+        <div className="container mx-auto px-4 py-10 md:py-14">
           <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
             <div className="col-span-2 md:col-span-2">
-              <BrandLogo stacked />
+              <Link to="/" aria-label="Zuri home" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+                <BrandLogo stacked />
+              </Link>
               <p className="mt-4 max-w-xs text-sm text-muted-foreground">
                 Bookings, shops, payments and a website for every kind of business in Ghana.
+              </p>
+              <p className="mt-3 max-w-xs text-xs text-muted-foreground">
+                {LEGAL.company}, Reg. No. {LEGAL.registrationNumber}
+                <br />
+                {LEGAL.address}
               </p>
             </div>
             <FooterCol
@@ -269,8 +276,10 @@ export const FooterSection = () => {
               ]}
             />
             <FooterCol
-              title="Legal"
+              title="Company"
               links={[
+                { label: "About us", to: "/about" },
+                { label: "Contact", to: "/contact" },
                 { label: "Privacy", to: "/privacy" },
                 { label: "Terms", to: "/terms" },
                 { label: "Refunds", to: "/refunds" },
@@ -280,7 +289,7 @@ export const FooterSection = () => {
 
           <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
             <p className="text-xs text-muted-foreground">
-              © {new Date().getFullYear()} Zuri. All rights reserved.
+              © {new Date().getFullYear()} {LEGAL.company}. All rights reserved.
             </p>
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               <a

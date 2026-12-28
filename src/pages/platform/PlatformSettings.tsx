@@ -53,7 +53,7 @@ const FIELDS: {
   {
     key: "demoStudioSlug",
     label: "Demo studio",
-    hint: "The studio address opened by \"See a real studio's page\", e.g. els for els.zuristudios.com.",
+    hint: "The studio address opened by \"See a real studio's page\", e.g. zuri-salon for zuri-salon.zuristudios.com.",
   },
 ];
 

@@ -39,7 +39,9 @@ const Wishlist = lazy(() => import("./pages/Wishlist"));
 const AdminCoupons = lazy(() => import("./pages/admin/AdminCoupons"));
 const OrderCallback = lazy(() => import("./pages/OrderCallback"));
 const BookingCallback = lazy(() => import("./pages/BookingCallback"));
-const Contact = lazy(() => import("./pages/Contact"));
+const StudioContact = lazy(() => import("./pages/Contact"));
+const PlatformContact = lazy(() => import("./pages/PlatformContact"));
+const About = lazy(() => import("./pages/legal/About"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Login = lazy(() => import("./pages/auth/Login"));
 const Signup = lazy(() => import("./pages/auth/Signup"));
@@ -137,6 +139,9 @@ const SplashController = () => {
 // The apex "/" shows the Zuri platform landing page, unless a studio is active
 // (subdomain in prod, or /s/:slug / impersonation locally) — then it's that
 // studio's storefront.
+// /contact: a studio's own page on its site, the Zuri company's on the main site.
+const Contact = () => (studioStore.getSlug() ? <StudioContact /> : <PlatformContact />);
+
 const RootRoute = () => {
   const { features, isLoading } = useStudio();
   if (!studioStore.getSlug()) return <PlatformLanding />;
@@ -225,6 +230,7 @@ const App = () => (
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/refunds" element={<Refunds />} />
+              <Route path="/about" element={<About />} />
               <Route path="/policies" element={<StudioPolicies />} />
               <Route path="/s/:slug" element={<StudioEntry />} />
               <Route path="/services" element={<Services />} />
