@@ -23,7 +23,7 @@ import hero from "@/assets/landing/hero-salon.webp";
 import ownerDesk from "@/assets/landing/owner-desk.webp";
 import bookingPhone from "@/assets/landing/booking-phone.webp";
 import paymentsPhone from "@/assets/landing/payments-phone.webp";
-import shopOwner from "@/assets/landing/shop-owner.webp";
+import salonOwner from "@/assets/landing/salon-owner.webp";
 import loyaltyRobe from "@/assets/landing/loyalty-robe.webp";
 import barberShop from "@/assets/landing/barber-shop.webp";
 import typeNails from "@/assets/landing/type-nails.webp";
@@ -49,7 +49,6 @@ import typeSalon from "@/assets/landing/type-salon.webp";
 import typeTeeth from "@/assets/landing/type-teeth.webp";
 import typeScalp from "@/assets/landing/type-scalp.webp";
 import typeLocs from "@/assets/landing/type-locs.webp";
-import salonOwner from "@/assets/landing/salon-owner.webp";
 
 // The Zuri landing page in the studio-homepage-look layout: photo hero, a
 // row of reasons, an image-and-text block, featured cards, a dark band with
@@ -67,22 +66,13 @@ const Eyebrow = ({ children, light = false }: { children: React.ReactNode; light
 export const PhotoHero = () => (
   // Phones and tablets: exactly the screen's height. Desktop leaves room for the next section's top edge.
   <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden lg:min-h-[calc(100svh-14rem)] lg:items-center">
-    {/* One still hero, two businesses: a studio owner and a shop owner, each in
-        her own space. Side by side at every width. No carousel. */}
-    <div className="absolute inset-0 -z-20 grid grid-cols-2">
-      <img
-        src={salonOwner}
-        alt="A salon owner standing in her studio, ready for customers"
-        fetchPriority="high"
-        className="h-full w-full object-cover object-[48%_30%]"
-      />
-      <img
-        src={shopOwner}
-        alt="A shop owner laughing among the bags and clothes she sells"
-        fetchPriority="high"
-        className="h-full w-full object-cover object-[62%_30%]"
-      />
-    </div>
+    {/* One still photo, no carousel. */}
+    <img
+      src={salonOwner}
+      alt="A salon owner standing in her studio, ready for customers"
+      fetchPriority="high"
+      className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_35%]"
+    />
     <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/30 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/45 lg:to-black/10" />
     <div className="container mx-auto px-4 pb-12 pt-28 md:pb-16 lg:pb-10 lg:pt-24">
       <div className="max-w-xl text-white">
