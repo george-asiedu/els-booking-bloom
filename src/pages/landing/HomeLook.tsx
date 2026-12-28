@@ -329,13 +329,6 @@ export const StepsBand = () => (
   </section>
 );
 
-// Shown until real reviews are approved, and labelled as examples on the page.
-const EXAMPLE_TESTIMONIALS = [
-  { id: "a", content: "Clients stopped asking me for prices in my DMs. They see everything and book by themselves.", authorName: "A nail studio owner", rating: 5 },
-  { id: "b", content: "Deposits by Mobile Money cut my no-shows, and the money comes straight to my account.", authorName: "A braiding studio owner", rating: 5 },
-  { id: "c", content: "I set up my site on my phone between clients. It looks like I paid a designer for it.", authorName: "A makeup artist", rating: 5 },
-];
-
 /** What owners say: real approved reviews, submitted from the studio admin. */
 export const TestimonialsSection = () => {
   const { data: real = [] } = useQuery({
@@ -343,8 +336,9 @@ export const TestimonialsSection = () => {
     queryFn: () => platformReviewsApi.listApproved(),
     staleTime: 10 * 60 * 1000,
   });
-  const examples = real.length === 0;
-  const shown = examples ? EXAMPLE_TESTIMONIALS : real.slice(0, 3);
+  // Only real, approved reviews are shown: no invented quotes.
+  const shown = real.slice(0, 3);
+  if (shown.length === 0) return null;
   return (
     <section className="py-16 md:py-24">
       <div className="container mx-auto px-4">
@@ -369,9 +363,6 @@ export const TestimonialsSection = () => {
             </Reveal>
           ))}
         </SwipeRow>
-        {examples && (
-          <p className="mt-6 text-center text-xs text-muted-foreground">Examples of how studios use Zuri.</p>
-        )}
       </div>
     </section>
   );

@@ -4,7 +4,7 @@ import { Check, Gift, GraduationCap, Mail, Users, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/BrandLogo";
 import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
-import { PLATFORM, PLANS, planPrice, YEARLY_FREE_MONTHS } from "@/config/platform";
+import { PLATFORM, LEGAL, PLANS, planPrice, YEARLY_FREE_MONTHS } from "@/config/platform";
 import { cn } from "@/lib/utils";
 import { GHS, FAQ, isWhatsapp, contactHref } from "./content";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -252,6 +252,11 @@ export const FooterSection = () => {
               <p className="mt-4 max-w-xs text-sm text-muted-foreground">
                 Bookings, shops, payments and a website for every kind of business in Ghana.
               </p>
+              <p className="mt-3 max-w-xs text-xs text-muted-foreground">
+                {LEGAL.company}, Reg. No. {LEGAL.registrationNumber}
+                <br />
+                {LEGAL.address}
+              </p>
             </div>
             <FooterCol
               title="Product"
@@ -269,8 +274,10 @@ export const FooterSection = () => {
               ]}
             />
             <FooterCol
-              title="Legal"
+              title="Company"
               links={[
+                { label: "About us", to: "/about" },
+                { label: "Contact", to: "/contact" },
                 { label: "Privacy", to: "/privacy" },
                 { label: "Terms", to: "/terms" },
                 { label: "Refunds", to: "/refunds" },
@@ -280,7 +287,7 @@ export const FooterSection = () => {
 
           <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
             <p className="text-xs text-muted-foreground">
-              © {new Date().getFullYear()} Zuri. All rights reserved.
+              © {new Date().getFullYear()} {LEGAL.company}. All rights reserved.
             </p>
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               <a

@@ -110,6 +110,22 @@ export const FAQ = [
     a: "Yes. Upgrade, downgrade or switch between monthly and yearly from your dashboard at any time, or cancel.",
   },
   {
+    q: "When do I receive the money from my customers?",
+    a: "Customers pay through Paystack by Mobile Money or card, and the money settles to the account you connected, on Paystack's settlement schedule. Zuri does not hold your customers' money.",
+  },
+  {
+    q: "What is Zuri Stores?",
+    a: "Zuri Stores is an online shop on its own, for anyone who sells products: a catalogue, cart, checkout and order tracking, with payments paid to your account. Zuri Studios is the booking version, for businesses that take appointments.",
+  },
+  {
+    q: "How do cancellations and refunds work?",
+    a: "You can stop using Zuri any time, and plans do not renew by themselves. Fees already paid are not refunded, except when Zuri cannot deliver what you paid for. Customers' bookings and orders are refunded by the business they bought from. The full rules are in our Refund Policy.",
+  },
+  {
+    q: "Who is behind Zuri?",
+    a: "Zuri Studios and Zuri Stores are run by Zuri Infinity Digital Services, a company registered in Ghana. You can reach us on the Contact page.",
+  },
+  {
     q: "Can I use my own domain?",
     a: "Yes. Point your own web address to your studio with a quick DNS verification.",
   },
