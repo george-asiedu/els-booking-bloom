@@ -6,7 +6,6 @@ import nails2 from "@/assets/gallery/nails-2.jpg";
 import lashes1 from "@/assets/gallery/lashes-1.jpg";
 import lashes2 from "@/assets/gallery/lashes-2.jpg";
 import siteEls from "@/assets/landing/site-els.webp";
-import siteZara from "@/assets/landing/site-zara.webp";
 import siteTrendlux from "@/assets/landing/site-trendlux.webp";
 import { formatGHS } from "@/lib/currency";
 
@@ -28,7 +27,7 @@ export const STUDIOS: DemoStudio[] = [
   {
     key: "els",
     site: siteEls,
-    name: "El's Beauty Studio",
+    name: "Zuri Salon",
     slug: "els",
     accent: "341 53% 50%",
     tags: ["Nails", "Lashes", "Braids", "Facials"],
@@ -36,19 +35,9 @@ export const STUDIOS: DemoStudio[] = [
     gallery: [nails1, lashes1, nails2],
   },
   {
-    key: "zara",
-    site: siteZara,
-    name: "Nailed By Zara",
-    slug: "nailed-by-zara",
-    accent: "286 34% 52%",
-    tags: ["Acrylics", "Gel", "Nail art", "Pedicure"],
-    featured: { name: "Full Set Acrylics", price: 160, duration: "75 min" },
-    gallery: [nails2, nails1, lashes2],
-  },
-  {
     key: "trendlux",
     site: siteTrendlux,
-    name: "TrendLux",
+    name: "Zuri Store",
     slug: "trendlux",
     accent: "18 58% 52%",
     tags: ["Clothing", "Watches", "Perfumes", "Accessories"],
