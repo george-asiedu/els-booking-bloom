@@ -57,8 +57,9 @@ import typeLocs from "@/assets/landing/type-locs.webp";
 // Motion: one staged hero entrance, then sections fade up as they arrive
 // (Reveal, which respects reduced motion).
 
-const Eyebrow = ({ children, light = false }: { children: React.ReactNode; light?: boolean }) => (
-  <p className={light ? "text-xs font-medium tracking-[0.16em] text-white/70" : "text-xs font-medium tracking-[0.16em] text-muted-foreground"}>
+// `light`: white, for use over a photo. `band`: follows the band's own text colour (dark on the light theme's soft bands).
+const Eyebrow = ({ children, light = false, band = false }: { children: React.ReactNode; light?: boolean; band?: boolean }) => (
+  <p className={band ? "text-xs font-medium tracking-[0.16em] text-band-foreground/70" : light ? "text-xs font-medium tracking-[0.16em] text-white/70" : "text-xs font-medium tracking-[0.16em] text-muted-foreground"}>
     {children}
   </p>
 );
@@ -208,7 +209,7 @@ export const DifferenceBand = () => (
   <section className="bg-band text-band-foreground">
     <div className="container mx-auto grid items-center gap-8 px-4 py-12 md:grid-cols-[1.2fr_1fr] md:py-14">
       <Reveal>
-        <Eyebrow light>THE ZURI DIFFERENCE</Eyebrow>
+        <Eyebrow band>THE ZURI DIFFERENCE</Eyebrow>
         <h2 className="mt-2 text-balance font-serif text-2xl font-semibold md:text-3xl">Not another app to fight with.</h2>
         <ul className="mt-6 grid gap-4 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
           {DIFFERENCE.map((d) => (
@@ -317,7 +318,7 @@ export const StepsBand = () => (
   <section id="how" className="scroll-mt-24 bg-band py-10 text-band-foreground md:py-24">
     <div className="container mx-auto px-4">
       <Reveal className="mx-auto mb-6 max-w-xl text-center md:mb-10">
-        <Eyebrow light>GETTING STARTED</Eyebrow>
+        <Eyebrow band>GETTING STARTED</Eyebrow>
         <h2 className="mt-3 font-serif text-3xl font-semibold md:text-4xl">Set up in about 5 minutes</h2>
         <p className="mt-3 text-band-foreground/70">From sign-up to your first paid booking or order.</p>
       </Reveal>

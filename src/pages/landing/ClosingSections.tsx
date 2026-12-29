@@ -244,7 +244,7 @@ export const FooterSection = () => {
   return (
     <>
       {/* ------------------------------------------------------------- Footer */}
-      <footer className="border-t border-border bg-foreground text-background [&_.text-foreground]:text-background [&_.text-muted-foreground]:text-background/70 dark:bg-card dark:text-foreground dark:[&_.text-foreground]:text-foreground dark:[&_.text-muted-foreground]:text-muted-foreground [&_.border-border]:border-background/15 dark:[&_.border-border]:border-border">
+      <footer className="border-t border-border bg-card">
         <div className="container mx-auto px-4 py-10 md:py-14">
           <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
             <div className="col-span-2 md:col-span-2">

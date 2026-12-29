@@ -30,7 +30,7 @@ const PlatformLanding = () => {
   // Everything above the fold is static, so the page is ready once it renders.
   useHideSplashWhen(true);
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="landing-light min-h-screen bg-background text-foreground">
       <NavSection />
       <PhotoHero />
       <ServicesSection />

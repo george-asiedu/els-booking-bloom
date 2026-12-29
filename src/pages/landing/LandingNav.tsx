@@ -75,7 +75,7 @@ export const NavSection = ({ solid = false }: { solid?: boolean }) => {
   return (
     <>
       {/* ---------------------------------------------------------------- Nav */}
-      <header className="fixed inset-x-0 top-0 z-50">
+      <header className="landing-light fixed inset-x-0 top-0 z-50">
         <ContactStrip />
         <div
           className={cn(
