@@ -36,7 +36,7 @@ const TEACH = [
 
 export const TrainingSection = () => (
   <section id="training" className="relative overflow-hidden bg-band py-16 text-band-foreground md:py-24">
-    <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/15 blur-3xl" aria-hidden />
+    <div className="absolute -right-24 -top-24 hidden h-72 w-72 rounded-full bg-primary/15 blur-3xl dark:block" aria-hidden />
     <div className="container relative mx-auto px-4">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Free training</p>
