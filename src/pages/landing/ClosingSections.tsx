@@ -252,7 +252,7 @@ export const FooterSection = () => {
                 <BrandLogo stacked />
               </Link>
               <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-                Bookings, shops, payments and a website for every kind of business in Ghana.
+                Software, websites and apps for businesses in Ghana. Makers of Zuri Studios and Zuri Stores.
               </p>
               <p className="mt-3 max-w-xs text-xs text-muted-foreground">
                 {LEGAL.company}, Reg. No. {LEGAL.registrationNumber}
@@ -263,6 +263,7 @@ export const FooterSection = () => {
             <FooterCol
               title="Product"
               links={[
+                { label: "Services", href: "#services" },
                 { label: "Features", href: "#features" },
                 { label: "Pricing", href: "#pricing" },
                 { label: "How it works", href: "#how" },

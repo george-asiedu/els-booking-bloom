@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/Reveal";
 import { SwipeRow } from "@/components/SwipeRow";
-import { PLATFORM, studioUrl } from "@/config/platform";
+import { LEGAL, PLATFORM, studioUrl } from "@/config/platform";
 import { cn } from "@/lib/utils";
 // Photos: Unsplash (free to use under the Unsplash License).
 import hero from "@/assets/landing/hero-salon.webp";
@@ -98,6 +98,9 @@ export const PhotoHero = () => (
             </a>
           </Button>
         </div>
+        <p className="hero-rise mt-6 text-xs text-white/70 [animation-delay:560ms]">
+          Zuri Studios and Zuri Stores are products of {LEGAL.company}.
+        </p>
       </div>
     </div>
   </section>

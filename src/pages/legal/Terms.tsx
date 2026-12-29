@@ -9,7 +9,7 @@ const Terms = () => (
       <>
         These Terms govern your use of {PLATFORM.name}: the software that gives beauty studios and shops
         their own website, with bookings, online shopping, payments and customer records (Zuri Studios and
-        Zuri Stores), and every studio or store website built on it. {PLATFORM.name} is provided by{" "}
+        Zuri Stores), and every studio or store website built on it. Custom software, website, app and consulting work for clients is covered by section 16 and the quote agreed for each project. {PLATFORM.name} is provided by{" "}
         {LEGAL.operator}, {LEGAL.address}. They apply to studio and shop owners and their staff
         (“Studios”), and to customers who book, buy or pay on a Studio's website. By creating an account,
         subscribing, or booking, buying or paying on a Studio's website, you agree to them.
@@ -147,7 +147,15 @@ const Terms = () => (
         ],
       },
       {
-        heading: "16. Contact",
+        heading: "16. Custom software, website, app and consulting work",
+        body: [
+          `Besides ${PLATFORM.name}, ${LEGAL.company} builds software, websites, mobile apps, e-commerce and business systems for clients, and offers IT consultancy and systems integration. Each project is agreed in a written quote or contract that states what will be delivered, the timetable, the price and the payment schedule. If it differs from these Terms, the quote or contract applies to that project.`,
+          "A client pays what the quote says, usually in stages. The client owns what is built for it once it has paid for it in full, except for tools, libraries and code we or others own and reuse; the client gets a licence to use those as part of the delivered work. Work already done is paid for if a project is stopped. If we cannot deliver what the quote promised, we fix it or refund the amount paid for the part not delivered.",
+          "Each side keeps the other's confidential information private. We will not share a client's business information or customers' information except to do the work or as the law requires.",
+        ],
+      },
+      {
+        heading: "17. Contact",
         body: [
           `${LEGAL.operator}, ${LEGAL.address}`,
           `Email: ${PLATFORM.email}`,
