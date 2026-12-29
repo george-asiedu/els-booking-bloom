@@ -17,7 +17,7 @@ export const SITE_DEFAULTS = {
   heroBadge: "Made for businesses across Ghana",
   // Digits with country code: what a wa.me link needs.
   whatsapp: "233203631199",
-  email: "zuristudios53@gmail.com",
+  email: "zuriinfinity@gmail.com",
   // For calls (digits with country code), shown as 0544 738 983.
   phone: "233544738983",
   // A live studio to showcase from the landing page.
