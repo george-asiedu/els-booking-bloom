@@ -81,7 +81,22 @@ export const JOURNEY = [
   { n: "4", title: "They come back", text: "A reminder before the visit, points after it, and a quick review if they're happy." },
 ];
 
+// The company's services (its registered business activities).
+export const SERVICES = [
+  { icon: "code", title: "Software and SaaS development", text: "Custom software and subscription (SaaS) applications, from idea and design to launch and support." },
+  { icon: "web", title: "Website development", text: "Fast, mobile-friendly business websites, from a simple presence to full web applications." },
+  { icon: "mobile", title: "Mobile app development", text: "Apps for Android and iPhone that put your service or shop in your customers' hands." },
+  { icon: "consulting", title: "IT consultancy", text: "Practical advice on which tools and systems fit your business, and how to adopt them." },
+  { icon: "ecommerce", title: "E-commerce solutions", text: "Online shops with catalogue, cart, checkout and Mobile Money and card payments, like Zuri Stores." },
+  { icon: "systems", title: "Business management systems", text: "Booking, customers, staff, stock and reports in one system, like Zuri Studios." },
+  { icon: "integration", title: "Systems integration", text: "Connecting the tools you already use, such as payments, messaging and accounting, so they work together." },
+] as const;
+
 export const FAQ = [
+  {
+    q: "What does Zuri Infinity Digital Services do?",
+    a: "We are a registered Ghanaian technology company. We build software and SaaS applications, websites and mobile apps, e-commerce solutions and business management systems, and we offer IT consultancy and systems integration. Zuri Studios and Zuri Stores are our own products. To discuss a project for your business, use the Contact page.",
+  },
   {
     q: "Do I need any technical skills?",
     a: "None. You add your services, colours and logo from a simple dashboard, and your booking site is ready the same day.",
@@ -122,6 +137,7 @@ export const FAQ = [
 
 // Root-relative, so they also work from other platform pages (Discover).
 export const NAV_LINKS = [
+  { href: "/#services", label: "Services" },
   { href: "/#features", label: "Features" },
   { href: "/#how", label: "How it works" },
   { href: "/#pricing", label: "Pricing" },

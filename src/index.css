@@ -9,6 +9,17 @@
 All colors MUST be HSL.
 */
 
+/* The Zuri landing page, light theme only: the app's soft secondary colour in
+   place of the dark bands, with a hairline so neighbouring sections of the same
+   shade stay apart. The dark theme keeps its own band colours. */
+:root:not(.dark) .landing-light {
+  --band: var(--secondary);
+  --band-foreground: 214 33% 10%;
+}
+:root:not(.dark) .landing-light section.bg-band {
+  border-block: 1px solid hsl(var(--border));
+}
+
 @layer base {
   :root {
     /* Zuri palette (Trendloom): yellow and ink on white. */

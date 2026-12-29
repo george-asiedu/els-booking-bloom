@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/Reveal";
 import { SwipeRow } from "@/components/SwipeRow";
-import { PLATFORM, studioUrl } from "@/config/platform";
+import { LEGAL, PLATFORM, studioUrl } from "@/config/platform";
 import { cn } from "@/lib/utils";
 // Photos: Unsplash (free to use under the Unsplash License).
 import hero from "@/assets/landing/hero-salon.webp";
@@ -24,7 +24,7 @@ import ownerDesk from "@/assets/landing/owner-desk.webp";
 import bookingPhone from "@/assets/landing/booking-phone.webp";
 import paymentsPhone from "@/assets/landing/payments-phone.webp";
 // Photo: Pexels (free to use under the Pexels License).
-import heroOwner from "@/assets/landing/hero-owner.webp";
+import heroStudio from "@/assets/landing/hero-studio.webp";
 import loyaltyRobe from "@/assets/landing/loyalty-robe.webp";
 import barberShop from "@/assets/landing/barber-shop.webp";
 import typeNails from "@/assets/landing/type-nails.webp";
@@ -57,8 +57,9 @@ import typeLocs from "@/assets/landing/type-locs.webp";
 // Motion: one staged hero entrance, then sections fade up as they arrive
 // (Reveal, which respects reduced motion).
 
-const Eyebrow = ({ children, light = false }: { children: React.ReactNode; light?: boolean }) => (
-  <p className={light ? "text-xs font-medium tracking-[0.16em] text-white/70" : "text-xs font-medium tracking-[0.16em] text-muted-foreground"}>
+// `light`: white, for use over a photo. `band`: follows the band's own text colour (dark on the light theme's soft bands).
+const Eyebrow = ({ children, light = false, band = false }: { children: React.ReactNode; light?: boolean; band?: boolean }) => (
+  <p className={band ? "text-xs font-medium tracking-[0.16em] text-band-foreground/70" : light ? "text-xs font-medium tracking-[0.16em] text-white/70" : "text-xs font-medium tracking-[0.16em] text-muted-foreground"}>
     {children}
   </p>
 );
@@ -67,13 +68,13 @@ const Eyebrow = ({ children, light = false }: { children: React.ReactNode; light
 export const PhotoHero = () => (
   // Every screen size: the hero is the screen's full height.
   <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden lg:items-center">
-    {/* One still photo, no carousel: a happy owner in her salon, beauty products
-        on the shelves behind her (the studio and the shop in one picture). */}
+    {/* One still photo, no carousel: a nail technician on the right, a client's
+        manicure under way on the left (a studio at work). */}
     <img
-      src={heroOwner}
-      alt="A smiling salon owner beside the shelves of beauty products she sells"
+      src={heroStudio}
+      alt="A nail technician giving a client a manicure in a bright, stylish studio"
       fetchPriority="high"
-      className="absolute inset-0 -z-20 h-full w-full object-cover object-[80%_30%] lg:object-[70%_30%]"
+      className="absolute inset-0 -z-20 h-full w-full object-cover object-[88%_40%] lg:object-[70%_40%]"
     />
     <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/30 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/45 lg:to-black/10" />
     <div className="container mx-auto px-4 pb-12 pt-28 md:pb-16 lg:pb-10 lg:pt-24">
@@ -98,6 +99,9 @@ export const PhotoHero = () => (
             </a>
           </Button>
         </div>
+        <p className="hero-rise mt-6 text-xs text-white/70 [animation-delay:560ms]">
+          Zuri Studios and Zuri Stores are products of {LEGAL.company}.
+        </p>
       </div>
     </div>
   </section>
@@ -205,7 +209,7 @@ export const DifferenceBand = () => (
   <section className="bg-band text-band-foreground">
     <div className="container mx-auto grid items-center gap-8 px-4 py-12 md:grid-cols-[1.2fr_1fr] md:py-14">
       <Reveal>
-        <Eyebrow light>THE ZURI DIFFERENCE</Eyebrow>
+        <Eyebrow band>THE ZURI DIFFERENCE</Eyebrow>
         <h2 className="mt-2 text-balance font-serif text-2xl font-semibold md:text-3xl">Not another app to fight with.</h2>
         <ul className="mt-6 grid gap-4 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
           {DIFFERENCE.map((d) => (
@@ -314,7 +318,7 @@ export const StepsBand = () => (
   <section id="how" className="scroll-mt-24 bg-band py-10 text-band-foreground md:py-24">
     <div className="container mx-auto px-4">
       <Reveal className="mx-auto mb-6 max-w-xl text-center md:mb-10">
-        <Eyebrow light>GETTING STARTED</Eyebrow>
+        <Eyebrow band>GETTING STARTED</Eyebrow>
         <h2 className="mt-3 font-serif text-3xl font-semibold md:text-4xl">Set up in about 5 minutes</h2>
         <p className="mt-3 text-band-foreground/70">From sign-up to your first paid booking or order.</p>
       </Reveal>

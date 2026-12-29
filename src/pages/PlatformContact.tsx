@@ -21,7 +21,7 @@ const PlatformContact = () => {
       intro={
         <div className="space-y-4">
           <p>
-            {LEGAL.company}, Business Registration No. {LEGAL.registrationNumber}. We usually reply within one
+            {LEGAL.company}. We usually reply within one
             working day.
           </p>
           <ul className="space-y-3 text-sm">
@@ -52,6 +52,7 @@ const PlatformContact = () => {
         {
           heading: "Which of us to contact",
           body: [
+            "- A software, website, app, e-commerce, consultancy or integration project for your business: email us a short description of what you need. We reply within one working day with questions and a written quote.",
             "- A booking, an order or a payment made on a studio's or shop's website: contact that business first, because it holds the booking or order. If you cannot reach them, write to us and we will help.",
             "- A studio or shop owner with a question about your Zuri account, plan or billing: use the details above, or your dashboard.",
             "- Privacy requests and complaints: write to us at the email above (see the Privacy Policy).",

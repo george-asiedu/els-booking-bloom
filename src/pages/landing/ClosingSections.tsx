@@ -36,7 +36,7 @@ const TEACH = [
 
 export const TrainingSection = () => (
   <section id="training" className="relative overflow-hidden bg-band py-16 text-band-foreground md:py-24">
-    <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/15 blur-3xl" aria-hidden />
+    <div className="absolute -right-24 -top-24 hidden h-72 w-72 rounded-full bg-primary/15 blur-3xl dark:block" aria-hidden />
     <div className="container relative mx-auto px-4">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Free training</p>
@@ -244,7 +244,7 @@ export const FooterSection = () => {
   return (
     <>
       {/* ------------------------------------------------------------- Footer */}
-      <footer className="border-t border-border bg-foreground text-background [&_.text-foreground]:text-background [&_.text-muted-foreground]:text-background/70 dark:bg-card dark:text-foreground dark:[&_.text-foreground]:text-foreground dark:[&_.text-muted-foreground]:text-muted-foreground [&_.border-border]:border-background/15 dark:[&_.border-border]:border-border">
+      <footer className="border-t border-border bg-card">
         <div className="container mx-auto px-4 py-10 md:py-14">
           <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
             <div className="col-span-2 md:col-span-2">
@@ -252,10 +252,10 @@ export const FooterSection = () => {
                 <BrandLogo stacked />
               </Link>
               <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-                Bookings, shops, payments and a website for every kind of business in Ghana.
+                Software, websites and apps for businesses in Ghana. Makers of Zuri Studios and Zuri Stores.
               </p>
               <p className="mt-3 max-w-xs text-xs text-muted-foreground">
-                {LEGAL.company}, Reg. No. {LEGAL.registrationNumber}
+                {LEGAL.company}
                 <br />
                 {LEGAL.address}
               </p>
@@ -263,6 +263,7 @@ export const FooterSection = () => {
             <FooterCol
               title="Product"
               links={[
+                { label: "Services", href: "#services" },
                 { label: "Features", href: "#features" },
                 { label: "Pricing", href: "#pricing" },
                 { label: "How it works", href: "#how" },

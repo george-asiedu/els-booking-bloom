@@ -8,6 +8,7 @@ import { BackToTop } from "@/components/BackToTop";
 import { StorefrontsSection } from "./landing/ShowcaseSections";
 import { LoyaltyReviewsSection } from "./landing/ProductSections";
 import { PlatformMetricsSection } from "./landing/TrustSections";
+import { ServicesSection } from "./landing/ServicesSection";
 import { StickySetupCta } from "./landing/StickySetupCta";
 import { MarketplaceSection } from "./landing/MarketplaceSection";
 import { PricingSection, TrainingSection, FaqSection, FooterSection } from "./landing/ClosingSections";
@@ -29,9 +30,10 @@ const PlatformLanding = () => {
   // Everything above the fold is static, so the page is ready once it renders.
   useHideSplashWhen(true);
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="landing-light min-h-screen bg-background text-foreground">
       <NavSection />
       <PhotoHero />
+      <ServicesSection />
       <WhyRow />
       {/* On phones the page keeps what a visitor needs to decide: what it is, what
           they get, how it starts, the price and the answers. The longer
