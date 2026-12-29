@@ -7,8 +7,10 @@ Two environments, one per branch:
 | `develop` | Development | Vercel                          | Render (dev API)                  |
 | `main`    | Production  | AWS S3 + CloudFront             | Contabo VPS (`api.zuristudios.com`) |
 
-Every push runs **CI** (`.github/workflows/ci.yml`: lint, typecheck, build). Only
-when CI passes does the matching deploy workflow run.
+Every push runs **CI** (`.github/workflows/ci.yml`: lint, typecheck, build).
+Production (`main`) deploys from a GitHub workflow, and only when CI passes.
+Development (`develop`) is deployed by Vercel's own Git integration on every
+push, so it is not gated by CI.
 
 ## 1. Development: Vercel (recreated)
 
@@ -16,18 +18,15 @@ when CI passes does the matching deploy workflow run.
 2. Framework: Vite. Build command `npm run build`, output `dist`. Leave the
    rest default; `vercel.json` already sets the SPA rewrite and security headers.
 3. **Settings → Git → Production Branch:** `develop`.
-4. **Settings → Git → Ignored Build Step:** `exit 0`. This stops Vercel
-   deploying on its own, so only the GitHub workflow deploys (after CI passes).
+4. Leave Vercel's own Git deploys **on** (the default). Every push to
+   `develop` deploys the dev site straight from Vercel; there is no GitHub
+   deploy workflow for dev. CI still runs on the push, but does not gate it.
 5. **Settings → Environment Variables (Production):**
    `VITE_API_URL=https://<your-render-service>.onrender.com/api` and
    `VITE_ROOT_DOMAIN=<dev domain>` (for example `dev.zuristudios.com`).
 6. Add the dev domain: `dev.zuristudios.com` and the wildcard
    `*.dev.zuristudios.com` (studio subdomains). Wildcards need the domain's
    nameservers on Vercel.
-7. Create a token (**Account Settings → Tokens**) and find the IDs with
-   `npx vercel link` locally (`.vercel/project.json`).
-8. In GitHub, create an environment called **development** with secrets
-   `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
 
 ## 2. Production: S3 + CloudFront
 
