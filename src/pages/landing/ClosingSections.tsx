@@ -255,7 +255,7 @@ export const FooterSection = () => {
                 Software, websites and apps for businesses in Ghana. Makers of Zuri Studios and Zuri Stores.
               </p>
               <p className="mt-3 max-w-xs text-xs text-muted-foreground">
-                {LEGAL.company}, Reg. No. {LEGAL.registrationNumber}
+                {LEGAL.company}
                 <br />
                 {LEGAL.address}
               </p>

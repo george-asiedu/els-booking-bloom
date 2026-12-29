@@ -13,8 +13,7 @@ const About = () => {
       updated={LEGAL.updated}
       intro={
         <>
-          {LEGAL.company} is a technology company registered in Ghana (Business Registration No.{" "}
-          {LEGAL.registrationNumber}), based in {LEGAL.address}. We provide information technology and
+          {LEGAL.company} is a technology company registered in Ghana, based in {LEGAL.address}. We provide information technology and
           digital services: software and SaaS development, websites and mobile apps, e-commerce, business
           management systems, IT consultancy and systems integration. We also run our own products,
           Zuri Studios and Zuri Stores.

@@ -21,7 +21,7 @@ const PlatformContact = () => {
       intro={
         <div className="space-y-4">
           <p>
-            {LEGAL.company}, Business Registration No. {LEGAL.registrationNumber}. We usually reply within one
+            {LEGAL.company}. We usually reply within one
             working day.
           </p>
           <ul className="space-y-3 text-sm">

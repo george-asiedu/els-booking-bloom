@@ -2,9 +2,9 @@ import { cn } from "@/lib/utils";
 import { ZuriMark } from "@/components/ZuriMark";
 
 /**
- * Zuri brand lockups, built from the vector mark so they stay sharp.
- * - Default: mark with "Zuri" beside it, for headers.
- * - `stacked`: the mark with a larger "Zuri", for footers and splash.
+ * Zuri Infinity Digital Services brand lockups.
+ * - Default: the mark with "Zuri Infinity" beside it, for headers.
+ * - `stacked`: the full logo (mark, name and "Digital Services"), for footers and splash.
  */
 export const BrandLogo = ({
   stacked = false,
@@ -16,13 +16,15 @@ export const BrandLogo = ({
   iconClassName?: string;
 }) =>
   stacked ? (
-    <span className={cn("flex items-center gap-3", className)} aria-label="Zuri" role="img">
-      <ZuriMark className={cn("h-14 w-14", iconClassName)} />
-      <span className="text-[2.2rem] font-extrabold leading-none tracking-[-0.03em] text-foreground" aria-hidden>Zuri</span>
-    </span>
+    <img
+      src="/zuri-logo.png"
+      alt="Zuri Infinity Digital Services"
+      draggable={false}
+      className={cn("h-32 w-auto rounded-2xl", className, iconClassName)}
+    />
   ) : (
     <span className={cn("flex items-center gap-2", className)}>
-      <ZuriMark className={cn("h-7 w-7", iconClassName)} />
-      <span className="text-lg font-bold tracking-[-0.02em] text-foreground">Zuri</span>
+      <ZuriMark className={cn("h-8 w-8", iconClassName)} />
+      <span className="text-lg font-bold tracking-[-0.02em] text-foreground">Zuri Infinity</span>
     </span>
   );
